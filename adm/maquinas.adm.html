@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="BAT Brasil — Sistema Administrativo de Gerenciamento de Máquinas"/>
+  <title>BAT Brasil — Máquinas</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="CSS/maquinas.adm.css"/>
+</head>
+<body>
+
+<!-- Acessibilidade: pular para conteúdo principal -->
+
+<!-- OVERLAY SIDEBAR MOBILE -->
+<div class="overlay" id="overlay" onclick="closeSidebar()" aria-hidden="true"></div>
+
+<!-- ═══════════════════════════════════
+     MODAL ADICIONAR / EDITAR
+═══════════════════════════════════ -->
+<div class="modal-bg" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-hidden="true">
+  <div class="modal">
+    <div class="modal-hd">
+      <h3 id="modal-title" data-i18n="modal_add">Adicionar Máquina</h3>
+      <button class="modal-cls" onclick="closeModal()" aria-label="Fechar modal">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row2">
+        <div class="form-grp">
+          <label for="f-name" data-i18n="col_name">Nome</label>
+          <input id="f-name" type="text" data-i18n-ph="ph_name" placeholder="Ex.: Máquina L-03"
+                 autocomplete="off" aria-required="true"/>
+          <span class="field-error" data-i18n="field_required">Campo obrigatório.</span>
+        </div>
+        <div class="form-grp">
+          <label for="f-sector" data-i18n="col_sector">Setor</label>
+          <select id="f-sector">
+            <option>Produção A</option>
+            <option>Produção B</option>
+            <option>Embalagem</option>
+            <option>Logística</option>
+            <option>Manutenção</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row2">
+        <div class="form-grp">
+          <label for="f-status" data-i18n="col_status">Status</label>
+          <select id="f-status">
+            <option value="online"     data-i18n="status_online">Online</option>
+            <option value="manutencao" data-i18n="status_maint">Em manutenção</option>
+            <option value="offline"    data-i18n="status_offline">Offline</option>
+          </select>
+        </div>
+        <div class="form-grp">
+          <label for="f-date" data-i18n="col_last_maint">Última Manutenção</label>
+          <input id="f-date" type="date"/>
+        </div>
+      </div>
+      <div class="form-row2">
+        <div class="form-grp">
+          <label for="f-model" data-i18n="col_model">Modelo</label>
+          <input id="f-model" type="text" data-i18n-ph="ph_model" placeholder="Ex.: MK-2000" autocomplete="off"/>
+        </div>
+        <div class="form-grp">
+          <label for="f-serial" data-i18n="col_serial">Nº de Série</label>
+          <input id="f-serial" type="text" placeholder="SN-00000" autocomplete="off"/>
+        </div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn-cancel" onclick="closeModal()" data-i18n="btn_cancel">Cancelar</button>
+      <button class="btn-save"   onclick="saveMachine()" data-i18n="btn_save">
+        <i class="fa-solid fa-check" aria-hidden="true"></i> Salvar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     CONFIRM DIALOG (substituindo confirm() nativo)
+═══════════════════════════════════ -->
+<div class="confirm-bg" id="confirm-bg" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-hidden="true">
+  <div class="confirm-box">
+    <div class="confirm-icon">
+      <span><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></span>
+    </div>
+    <div class="confirm-body">
+      <h4 id="confirm-title">Deseja remover esta máquina?</h4>
+      <p id="confirm-sub">Esta ação não pode ser desfeita.</p>
+      <p style="margin-top:6px;font-weight:600;color:var(--text);font-size:13px" id="confirm-name"></p>
+    </div>
+    <div class="confirm-ft">
+      <button class="btn-cancel" onclick="closeConfirm()" data-i18n="btn_cancel">Cancelar</button>
+      <button class="btn-danger" id="confirm-btn" onclick="confirmDelete()">
+        <i class="fa-solid fa-trash" aria-hidden="true"></i> Remover
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     VIEW MODAL (substituindo alert() nativo)
+═══════════════════════════════════ -->
+<div class="modal-bg" id="view-bg" role="dialog" aria-modal="true" aria-labelledby="view-machine-name" aria-hidden="true">
+  <div class="view-modal">
+    <div class="view-header">
+      <div class="view-icon"><i class="fa-solid fa-gears" aria-hidden="true"></i></div>
+      <div class="view-header-txt">
+        <strong id="view-machine-name">—</strong>
+        <span id="view-machine-id">—</span>
+      </div>
+      <button class="view-close" onclick="closeViewModal()" aria-label="Fechar">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    </div>
+    <div class="view-grid">
+      <div class="view-field">
+        <span data-i18n="col_id">ID</span>
+        <strong id="vf-id">—</strong>
+      </div>
+      <div class="view-field">
+        <span data-i18n="col_status">Status</span>
+        <div id="vf-status"></div>
+      </div>
+      <div class="view-field">
+        <span data-i18n="col_model">Modelo</span>
+        <strong id="vf-model">—</strong>
+      </div>
+      <div class="view-field">
+        <span data-i18n="col_serial">Nº de Série</span>
+        <strong id="vf-serial">—</strong>
+      </div>
+      <div class="view-field">
+        <span data-i18n="col_sector">Setor</span>
+        <strong id="vf-sector">—</strong>
+      </div>
+      <div class="view-field">
+        <span data-i18n="col_last_maint">Última Manutenção</span>
+        <strong id="vf-maint">—</strong>
+      </div>
+      <div class="view-field full">
+        <span data-i18n="col_name">Nome completo</span>
+        <strong id="vf-name">—</strong>
+      </div>
+    </div>
+    <div class="view-ft">
+      <button class="btn-cancel" onclick="closeViewModal()" data-i18n="btn_cancel">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST / NOTIFICAÇÃO -->
+<div class="toast" id="toast" role="alert" aria-live="polite" aria-atomic="true">
+  <i class="fa-solid fa-check-circle" aria-hidden="true"></i>
+  <span id="toast-msg"></span>
+</div>
+
+<!-- ═══════════════════════════════════
+     ACESSIBILIDADE LIBRAS
+═══════════════════════════════════ -->
+<div class="libras-wrap">
+  <div class="libras-panel" id="libras-panel" role="complementary" aria-label="Acessibilidade em Libras">
+    <div class="libras-hd">
+      <span><i class="fa-solid fa-hands" aria-hidden="true"></i> <span data-i18n="libras_title">Libras</span></span>
+      <button class="libras-cls" onclick="toggleLibras()" aria-label="Fechar painel Libras">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    </div>
+    <div class="libras-av" aria-hidden="true">
+      <i class="fa-solid fa-hands"></i>
+      <p data-i18n="libras_hint">Intérprete ativo</p>
+    </div>
+    <div class="libras-bd">
+      <p data-i18n="libras_desc">
+        Esta é a página de Gerenciamento de Máquinas do sistema BAT Brasil.
+        Aqui você pode visualizar, adicionar, editar e remover máquinas do sistema.
+      </p>
+      <button class="libras-mb" onclick="window.open('https://www.vlibras.gov.br/','_blank')" rel="noopener noreferrer">
+        <i class="fa-solid fa-external-link" aria-hidden="true"></i> VLibras
+      </button>
+    </div>
+  </div>
+  <button class="libras-fab" onclick="toggleLibras()" aria-label="Abrir acessibilidade em Libras" title="Acessibilidade em Libras">
+    <i class="fa-solid fa-hands" aria-hidden="true"></i>
+  </button>
+</div>
+
+<!-- ═══════════════════════════════════
+     SIDEBAR
+═══════════════════════════════════ -->
+<aside class="sidebar" id="sidebar" aria-label="Menu lateral">
+  <div class="sb-brand">
+    <div class="sb-logo" aria-hidden="true"><i class="fa-solid fa-layer-group"></i></div>
+    <div class="sb-brand-txt">
+      <strong>BAT Brasil</strong>
+      <span data-i18n="admin_panel">Painel Adm.</span>
+    </div>
+  </div>
+
+  <nav class="sb-nav" aria-label="Navegação principal">
+    <div class="sb-sec" data-i18n="nav_main">Principal</div>
+    <a class="nav-item" href="#" aria-label="Dashboard">
+      <i class="fa-solid fa-gauge-high" aria-hidden="true"></i>
+      <span data-i18n="nav_dashboard">Dashboard</span>
+    </a>
+
+    <div class="sb-sec" data-i18n="nav_management">Gerenciamento</div>
+    <a class="nav-item active" aria-current="page" aria-label="Máquinas, página atual">
+      <i class="fa-solid fa-gears" aria-hidden="true"></i>
+      <span data-i18n="nav_machines">Máquinas</span>
+      <span class="nav-badge" id="sb-count" aria-label="12 máquinas">12</span>
+    </a>
+    <a class="nav-item" href="#" aria-label="Usuários">
+      <i class="fa-solid fa-users" aria-hidden="true"></i>
+      <span data-i18n="nav_users">Usuários</span>
+    </a>
+    <a class="nav-item" href="#" aria-label="Chamados, 18 abertos">
+      <i class="fa-solid fa-ticket" aria-hidden="true"></i>
+      <span data-i18n="nav_tickets">Chamados</span>
+      <span class="nav-badge" aria-label="18 chamados">18</span>
+    </a>
+
+    <div class="sb-sec" data-i18n="nav_account">Conta</div>
+    <a class="nav-item" href="#">
+      <i class="fa-solid fa-circle-user" aria-hidden="true"></i>
+      <span data-i18n="nav_profile">Meu Perfil</span>
+    </a>
+    <a class="nav-item" href="#">
+      <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+      <span data-i18n="nav_settings">Configurações</span>
+    </a>
+  </nav>
+
+  <div class="sb-footer">
+    <div class="sb-avatar" aria-hidden="true"><i class="fa-solid fa-user"></i></div>
+    <div class="sb-user">
+      <strong data-i18n="user_name">Admin BAT</strong>
+      <span data-i18n="user_role">Administrador</span>
+    </div>
+    <button class="sb-logout" aria-label="Sair do sistema">
+      <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
+    </button>
+  </div>
+</aside>
+
+<!-- ═══════════════════════════════════
+     CONTEÚDO PRINCIPAL
+═══════════════════════════════════ -->
+<div class="main-wrap">
+
+  <!-- HEADER -->
+  <header class="header" role="banner">
+    <button class="hamburger" onclick="toggleSidebar()" aria-label="Abrir menu lateral" aria-expanded="false" aria-controls="sidebar">
+      <i class="fa-solid fa-bars" aria-hidden="true"></i>
+    </button>
+
+    <div class="header-title">
+      <h1 data-i18n="page_title">Gerenciamento de Máquinas</h1>
+      <p data-i18n="page_sub">BAT Brasil · Sistema Administrativo</p>
+    </div>
+
+    <!-- Toolbar: tema + idioma -->
+    <div class="toolbar" role="toolbar" aria-label="Configurações">
+      <button class="tb-btn" onclick="toggleTheme()" aria-label="Alternar tema claro/escuro">
+        <i id="theme-icon" class="fa-solid fa-moon" aria-hidden="true"></i>
+        <span id="theme-label" data-i18n="theme_dark">Escuro</span>
+      </button>
+      <div class="lang-wrap">
+        <button class="tb-btn" onclick="toggleLangMenu()" aria-haspopup="listbox" aria-expanded="false" aria-label="Selecionar idioma">
+          <i class="fa-solid fa-globe" aria-hidden="true"></i>
+          <span id="lang-label">PT</span>
+          <i class="fa-solid fa-chevron-down" style="font-size:9px" aria-hidden="true"></i>
+        </button>
+        <div class="lang-menu" id="lang-menu" role="listbox" aria-label="Idiomas disponíveis">
+          <div class="lang-opt active" role="option" aria-selected="true"  onclick="setLang('pt-BR')">🇧🇷 Português (BR)</div>
+          <div class="lang-opt"        role="option" aria-selected="false" onclick="setLang('en')">🇺🇸 English</div>
+          <div class="lang-opt"        role="option" aria-selected="false" onclick="setLang('es')">🇪🇸 Español</div>
+          <div class="lang-opt"        role="option" aria-selected="false" onclick="setLang('de')">🇩🇪 Deutsch</div>
+          <div class="lang-opt"        role="option" aria-selected="false" onclick="setLang('ru')">🇷🇺 Русский</div>
+          <div class="lang-opt"        role="option" aria-selected="false" onclick="setLang('zh')">🇨🇳 中文</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ações do header -->
+    <div class="header-actions">
+      <button class="h-btn" aria-label="Notificações (1 nova)">
+        <i class="fa-solid fa-bell" aria-hidden="true"></i>
+        <span class="notif-dot" aria-hidden="true"></span>
+      </button>
+      <button class="h-user" aria-label="Menu do usuário" aria-haspopup="true">
+        <div class="h-avatar" aria-hidden="true"><i class="fa-solid fa-user"></i></div>
+        <div class="h-user-info">
+          <strong data-i18n="user_name">Admin BAT</strong>
+          <span data-i18n="user_role">Administrador</span>
+        </div>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="content" id="main-content">
+
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb" aria-label="Localização na página">
+      <i class="fa-solid fa-house" aria-hidden="true"></i>
+      <span>Home</span>
+      <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+      <span aria-current="page" data-i18n="nav_machines">Máquinas</span>
+    </nav>
+
+    <!-- CABEÇALHO DA PÁGINA -->
+    <div class="page-hd">
+      <div class="page-hd-left">
+        <h2 data-i18n="page_title">Gerenciamento de Máquinas</h2>
+        <p data-i18n="page_desc">Monitore e gerencie todas as máquinas da planta industrial BAT Brasil</p>
+      </div>
+      <button class="btn-primary" onclick="openAddModal()" aria-label="Adicionar nova máquina">
+        <i class="fa-solid fa-plus" aria-hidden="true"></i>
+        <span data-i18n="btn_add">Adicionar Máquina</span>
+      </button>
+    </div>
+
+    <!-- CARDS DE ESTATÍSTICAS -->
+    <section class="stats-grid" aria-label="Resumo de status das máquinas">
+      <article class="s-card success" aria-label="Máquinas Ativas">
+        <div class="bg-c" aria-hidden="true"></div>
+        <div class="sc-top">
+          <div class="sc-icon" aria-hidden="true"><i class="fa-solid fa-circle-check"></i></div>
+        </div>
+        <div class="sc-val" id="cnt-online" aria-live="polite">0</div>
+        <div class="sc-lbl" data-i18n="stat_active">Máquinas Ativas</div>
+        <div class="sc-sub">
+          <strong>93,5%</strong> <span data-i18n="stat_active_sub">da frota operacional</span>
+        </div>
+      </article>
+      <article class="s-card danger" aria-label="Máquinas Offline">
+        <div class="bg-c" aria-hidden="true"></div>
+        <div class="sc-top">
+          <div class="sc-icon" aria-hidden="true"><i class="fa-solid fa-circle-xmark"></i></div>
+        </div>
+        <div class="sc-val" id="cnt-offline" aria-live="polite">0</div>
+        <div class="sc-lbl" data-i18n="stat_offline">Máquinas Offline</div>
+        <div class="sc-sub" data-i18n="stat_offline_sub">Aguardando verificação técnica</div>
+      </article>
+      <article class="s-card warning" aria-label="Manutenções Pendentes">
+        <div class="bg-c" aria-hidden="true"></div>
+        <div class="sc-top">
+          <div class="sc-icon" aria-hidden="true"><i class="fa-solid fa-wrench"></i></div>
+        </div>
+        <div class="sc-val" id="cnt-maint" aria-live="polite">0</div>
+        <div class="sc-lbl" data-i18n="stat_maint">Manutenções Pendentes</div>
+        <div class="sc-sub" data-i18n="stat_maint_sub">Programadas para esta semana</div>
+      </article>
+    </section>
+
+    <!-- BUSCA + FILTROS -->
+    <div class="toolbar-bar" role="search" aria-label="Buscar e filtrar máquinas">
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <input
+          type="search"
+          id="search-input"
+          data-i18n-ph="search_ph"
+          placeholder="Buscar máquina por nome, setor ou ID..."
+          oninput="renderTable()"
+          aria-label="Buscar máquinas"
+          autocomplete="off"
+        />
+      </div>
+      <select class="filter-sel" id="filter-status" onchange="renderTable()" aria-label="Filtrar por status">
+        <option value="" data-i18n="filter_all">Todos os status</option>
+        <option value="online"     data-i18n="status_online">Online</option>
+        <option value="manutencao" data-i18n="status_maint">Em manutenção</option>
+        <option value="offline"    data-i18n="status_offline">Offline</option>
+      </select>
+      <select class="filter-sel" id="filter-sector" onchange="renderTable()" aria-label="Filtrar por setor">
+        <option value="" data-i18n="filter_all_sectors">Todos os setores</option>
+        <option>Produção A</option>
+        <option>Produção B</option>
+        <option>Embalagem</option>
+        <option>Logística</option>
+        <option>Manutenção</option>
+      </select>
+    </div>
+
+    <!-- PAINEL DA TABELA -->
+    <section class="panel" aria-label="Inventário de Máquinas">
+      <div class="panel-hd">
+        <div>
+          <h3 data-i18n="table_title">Inventário de Máquinas</h3>
+          <p id="table-count-info" aria-live="polite"></p>
+        </div>
+        <button class="btn-primary" style="font-size:11px;padding:7px 13px" onclick="openAddModal()" aria-label="Adicionar máquina">
+          <i class="fa-solid fa-plus" aria-hidden="true"></i>
+          <span data-i18n="btn_add">Adicionar</span>
+        </button>
+      </div>
+
+      <div class="tbl-wrap">
+        <table aria-label="Lista de máquinas">
+          <thead>
+            <tr>
+              <th scope="col" data-i18n="col_id">ID</th>
+              <th scope="col" data-i18n="col_name">Nome</th>
+              <th scope="col" data-i18n="col_model">Modelo</th>
+              <th scope="col" data-i18n="col_sector">Setor</th>
+              <th scope="col" data-i18n="col_status">Status</th>
+              <th scope="col" data-i18n="col_last_maint">Última Manutenção</th>
+              <th scope="col" data-i18n="col_actions">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="table-body" aria-live="polite"></tbody>
+        </table>
+      </div>
+
+      <nav class="pagination" aria-label="Paginação da tabela">
+        <div class="pag-info" id="pag-info" aria-live="polite"></div>
+        <div class="pag-btns" id="pag-btns" role="list"></div>
+      </nav>
+    </section>
+
+  </main>
+</div>
+
+<script src="JS/maquinas.adm.js"></script>
+</body>
+</html>

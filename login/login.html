@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BAT Brasil — Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Sora:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bat-red:       #1c10c8;
+      --bat-red-dark:  #000000;
+      --bat-red-glow:  rgba(200,16,46,.12);
+      --bat-red-muted: rgba(200,16,46,.07);
+
+      --bg:            #F7F5F2;
+      --surface:       #FFFFFF;
+      --surface2:      #F2F0ED;
+      --border:        rgba(0,0,0,.08);
+      --border-focus:  rgba(16, 99, 177, 0.45);
+
+      --text-hi:       #111010;
+      --text-mid:      #4A4744;
+      --text-lo:       #8A8784;
+
+      --shadow-card:   0 2px 16px rgba(0,0,0,.07), 0 0 0 0.5px rgba(0,0,0,.05);
+      --shadow-btn:    0 2px 8px rgba(200,16,46,.30);
+
+      --radius-sm:     6px;
+      --radius-md:     10px;
+      --radius-lg:     16px;
+      --radius-xl:     24px;
+
+      --font-display: 'Sora', system-ui, sans-serif;
+      --font-body:    'Inter', system-ui, sans-serif;
+
+      --transition: .18s ease;
+    }
+
+    [data-theme="dark"] {
+      --bg:       #121110;
+      --surface:  #1C1A18;
+      --surface2: #252220;
+      --border:   rgba(255,255,255,.07);
+      --border-focus: rgba(200,16,46,.6);
+
+      --text-hi:  #F0EDE8;
+      --text-mid: #A8A5A0;
+      --text-lo:  #5C5A57;
+
+      --shadow-card: 0 2px 20px rgba(0,0,0,.4), 0 0 0 0.5px rgba(255,255,255,.04);
+      --shadow-btn:  0 2px 10px rgba(200,16,46,.40);
+    }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text-hi);
+      transition: background var(--transition), color var(--transition);
+    }
+
+    /* ── LAYOUT ── */
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ── TOOLBAR ── */
+    .toolbar {
+      position: fixed;
+      top: 0; right: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      z-index: 100;
+    }
+
+    .toolbar-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-mid);
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .toolbar-btn:hover { color: var(--text-hi); border-color: rgba(0,0,0,.15); }
+    [data-theme="dark"] .toolbar-btn:hover { border-color: rgba(255,255,255,.12); }
+
+    .lang-wrap { position: relative; }
+    .lang-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      display: none;
+      min-width: 160px;
+    }
+    .lang-menu.open { display: block; }
+    .lang-opt {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      font-size: 13px;
+      color: var(--text-mid);
+      cursor: pointer;
+      transition: background var(--transition);
+    }
+    .lang-opt:hover, .lang-opt.active { background: var(--surface2); color: var(--text-hi); }
+    .flag { font-size: 16px; }
+
+    /* ── LEFT PANEL ── */
+    .panel-left {
+      width: 44%;
+      min-height: 100vh;
+      background: var(--bat-red);
+      display: flex;
+      flex-direction: column;
+      padding: 48px 56px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .panel-left::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: 
+        radial-gradient(ellipse 60% 50% at 20% 80%, rgba(0,0,0,.25) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 40% at 90% 10%, rgba(255,255,255,.06) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    /* Decorative geometric shapes */
+    .panel-left::after {
+      content: '';
+      position: absolute;
+      bottom: -80px; right: -80px;
+      width: 320px; height: 320px;
+      border-radius: 50%;
+      border: 40px solid rgba(255,255,255,.05);
+      pointer-events: none;
+    }
+
+    .deco-ring {
+      position: absolute;
+      top: -60px; left: -60px;
+      width: 240px; height: 240px;
+      border-radius: 50%;
+      border: 50px solid rgba(255,255,255,.04);
+      pointer-events: none;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      position: relative;
+      z-index: 1;
+    }
+    .logo-icon {
+      width: 44px; height: 44px;
+      background: rgba(255,255,255,.15);
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; color: #fff;
+      border: 0.5px solid rgba(255,255,255,.2);
+    }
+    .brand-name {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -.3px;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: rgba(255,255,255,.65);
+      font-weight: 400;
+      letter-spacing: .3px;
+    }
+
+    .panel-mid {
+      margin-top: auto;
+      margin-bottom: auto;
+      padding: 48px 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .headline {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 3vw, 38px);
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.2;
+      letter-spacing: -.5px;
+      max-width: 380px;
+    }
+    .headline em {
+      font-style: normal;
+      position: relative;
+    }
+    .headline em::after {
+      content: '';
+      position: absolute;
+      bottom: 2px; left: 0; right: 0;
+      height: 3px;
+      background: rgba(255,255,255,.4);
+      border-radius: 2px;
+    }
+
+    .divider-line {
+      width: 48px;
+      height: 3px;
+      background: rgba(255,255,255,.35);
+      border-radius: 2px;
+      margin: 28px 0;
+    }
+
+    .panel-desc {
+      font-size: 14px;
+      color: rgba(255,255,255,.72);
+      line-height: 1.7;
+      max-width: 340px;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 32px;
+    }
+    .badge-pill {
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      color: rgba(255,255,255,.9);
+      background: rgba(255,255,255,.12);
+      border: 0.5px solid rgba(255,255,255,.2);
+      border-radius: 99px;
+      letter-spacing: .2px;
+    }
+
+    .panel-stats {
+      display: flex;
+      gap: 32px;
+      margin-top: 40px;
+      position: relative;
+      z-index: 1;
+    }
+    .stat-item { }
+    .stat-num {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .stat-lbl {
+      font-size: 11px;
+      color: rgba(255,255,255,.55);
+      margin-top: 2px;
+      letter-spacing: .3px;
+    }
+
+    .panel-footer {
+      font-size: 11px;
+      color: rgba(255,255,255,.4);
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── RIGHT PANEL ── */
+    .panel-right {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 40px 40px;
+      background: var(--bg);
+    }
+
+    .login-box {
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .form-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+      color: var(--bat-red);
+      background: var(--bat-red-muted);
+      border-radius: 99px;
+      margin-bottom: 18px;
+    }
+    .form-tag i { font-size: 10px; }
+
+    .login-title {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text-hi);
+      letter-spacing: -.5px;
+      line-height: 1.2;
+    }
+    .login-sub {
+      font-size: 14px;
+      color: var(--text-mid);
+      margin-top: 8px;
+      margin-bottom: 32px;
+      line-height: 1.6;
+    }
+
+    /* ── FORM ── */
+    .form-group {
+      margin-bottom: 18px;
+    }
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-mid);
+      margin-bottom: 7px;
+    }
+
+    .form-group input[type="email"],
+    .form-group input[type="password"],
+    .form-group input[type="text"] {
+      width: 100%;
+      padding: 11px 14px;
+      font-family: var(--font-body);
+      font-size: 14px;
+      color: var(--text-hi);
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-md);
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+      appearance: none;
+    }
+    .form-group input:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px var(--bat-red-glow);
+    }
+    .form-group input::placeholder { color: var(--text-lo); }
+
+    .input-wrap {
+      position: relative;
+    }
+    .input-wrap input { padding-right: 44px; }
+    .eye-btn {
+      position: absolute;
+      right: 12px; top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-lo);
+      font-size: 15px;
+      padding: 4px;
+      transition: color var(--transition);
+    }
+    .eye-btn:hover { color: var(--text-mid); }
+
+    .form-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      margin-top: -4px;
+    }
+    .check-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-mid);
+      cursor: pointer;
+    }
+    .check-label input[type="checkbox"] {
+      width: 16px; height: 16px;
+      accent-color: var(--bat-red);
+      cursor: pointer;
+    }
+    .forgot {
+      font-size: 13px;
+      color: var(--bat-red);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .forgot:hover { text-decoration: underline; }
+
+    /* ── BUTTONS ── */
+    .btn-login {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 13px 20px;
+      font-family: var(--font-body);
+      font-size: 15px;
+      font-weight: 600;
+      color: #fff;
+      background: var(--bat-red);
+      border: none;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all var(--transition);
+      box-shadow: var(--shadow-btn);
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-login:hover { background: var(--bat-red-dark); transform: translateY(-1px); box-shadow: 0 4px 14px rgba(200,16,46,.38); }
+    .btn-login:active { transform: translateY(0); }
+    .btn-login.loading .btn-text { opacity: 0; }
+    .btn-login.loading .spinner { opacity: 1; }
+    .btn-arr { font-size: 14px; transition: transform var(--transition); }
+    .btn-login:hover .btn-arr { transform: translateX(3px); }
+
+    .spinner {
+      position: absolute;
+      width: 20px; height: 20px;
+      border: 2.5px solid rgba(255,255,255,.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      opacity: 0;
+      transition: opacity .15s;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .sep {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 22px 0;
+    }
+    .sep hr { flex: 1; border: none; border-top: 0.5px solid var(--border); }
+    .sep span { font-size: 12px; color: var(--text-lo); white-space: nowrap; }
+
+    .btn-sso {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 20px;
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-mid);
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .btn-sso:hover { color: var(--text-hi); border-color: rgba(0,0,0,.15); background: var(--surface2); }
+    [data-theme="dark"] .btn-sso:hover { border-color: rgba(255,255,255,.12); }
+
+    .register {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-lo);
+    }
+    .register a {
+      color: var(--bat-red);
+      text-decoration: none;
+      font-weight: 500;
+      margin-left: 4px;
+    }
+    .register a:hover { text-decoration: underline; }
+
+    /* ── ERROR MESSAGE ── */
+    .form-error {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #991B1B;
+      background: #FEF2F2;
+      border: 0.5px solid #FECACA;
+      border-radius: var(--radius-sm);
+      margin-bottom: 16px;
+    }
+    [data-theme="dark"] .form-error {
+      color: #FCA5A5;
+      background: rgba(153,27,27,.2);
+      border-color: rgba(153,27,27,.4);
+    }
+    .form-error.show { display: flex; }
+
+    /* ── LIBRAS WIDGET ── */
+    .libras-wrap {
+      position: fixed;
+      bottom: 24px; left: 24px;
+      z-index: 200;
+    }
+    .libras-fab {
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      background: var(--bat-red);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-size: 18px;
+      box-shadow: 0 2px 12px rgba(200,16,46,.35);
+      transition: transform var(--transition);
+    }
+    .libras-fab:hover { transform: scale(1.08); }
+
+    .libras-panel {
+      position: absolute;
+      bottom: 60px; left: 0;
+      width: 260px;
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      display: none;
+      overflow: hidden;
+    }
+    .libras-panel.open { display: block; }
+
+    .libras-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 0.5px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-hi);
+    }
+    .libras-close {
+      background: none; border: none; cursor: pointer;
+      color: var(--text-lo); font-size: 15px;
+      padding: 2px;
+    }
+    .libras-avatar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 16px;
+      gap: 10px;
+      color: var(--text-lo);
+      font-size: 13px;
+    }
+    .libras-avatar i { font-size: 40px; color: var(--bat-red); }
+    .libras-body {
+      padding: 0 16px 16px;
+      font-size: 12px;
+      color: var(--text-mid);
+      line-height: 1.6;
+    }
+    .libras-btn-main {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 12px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--bat-red);
+      background: var(--bat-red-muted);
+      border: 0.5px solid rgba(200,16,46,.2);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      width: 100%;
+      justify-content: center;
+    }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 24px; right: 24px;
+      padding: 12px 18px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #fff;
+      background: #111;
+      border-radius: var(--radius-md);
+      box-shadow: 0 4px 20px rgba(0,0,0,.25);
+      transform: translateY(16px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all .25s ease;
+      z-index: 300;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    @media (max-width: 900px) {
+      .panel-left { display: none; }
+      .panel-right { padding: 100px 24px 40px; }
+    }
+    @media (max-width: 480px) {
+      .login-box { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+
+<div class="toolbar">
+  <button class="toolbar-btn" onclick="toggleTheme()">
+    <i id="theme-icon" class="fa-solid fa-moon"></i>
+    <span id="theme-label">Escuro</span>
+  </button>
+  <div class="lang-wrap">
+    <button class="toolbar-btn" onclick="toggleLangMenu()">
+      <i class="fa-solid fa-globe"></i>
+      <span id="lang-label">PT</span>
+      <i class="fa-solid fa-chevron-down" style="font-size:9px"></i>
+    </button>
+    <div class="lang-menu" id="lang-menu">
+      <div class="lang-opt active" onclick="setLang('pt-BR')"><span class="flag">🇧🇷</span>Português (BR)</div>
+      <div class="lang-opt" onclick="setLang('en')"><span class="flag">🇺🇸</span>English</div>
+      <div class="lang-opt" onclick="setLang('es')"><span class="flag">🇪🇸</span>Español</div>
+      <div class="lang-opt" onclick="setLang('de')"><span class="flag">🇩🇪</span>Deutsch</div>
+      <div class="lang-opt" onclick="setLang('ru')"><span class="flag">🇷🇺</span>Русский</div>
+      <div class="lang-opt" onclick="setLang('zh')"><span class="flag">🇨🇳</span>中文</div>
+    </div>
+  </div>
+</div>
+
+<!-- LIBRAS WIDGET -->
+<div class="libras-wrap">
+  <div class="libras-panel" id="libras-panel">
+    <div class="libras-header">
+      <span><i class="fa-solid fa-hands"></i> <span data-i18n="libras_title">Acessibilidade em Libras</span></span>
+      <button class="libras-close" onclick="toggleLibras()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="libras-avatar">
+      <i class="fa-solid fa-hands"></i>
+      <p data-i18n="libras_hint">Intérprete de Libras ativo</p>
+    </div>
+    <div class="libras-body">
+      <p data-i18n="libras_desc">Esta página é a tela de acesso ao Portal Corporativo BAT Brasil. Utilize o formulário para entrar com e-mail e senha.</p>
+      <button class="libras-btn-main" onclick="window.open('https://www.vlibras.gov.br/','_blank')">
+        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+        <span>Abrir VLibras</span>
+      </button>
+    </div>
+  </div>
+  <button class="libras-fab" onclick="toggleLibras()" title="Acessibilidade em Libras" aria-label="Abrir painel de Libras">
+    <i class="fa-solid fa-hands"></i>
+  </button>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+  <!-- LEFT PANEL -->
+  <div class="panel-left">
+    <div class="deco-ring"></div>
+
+    <div class="brand">
+      <div class="logo-icon"><i class="fa-solid fa-layer-group"></i></div>
+      <div>
+        <div class="brand-name">BAT Brasil</div>
+        <div class="brand-sub" data-i18n="corporate_portal">Portal Corporativo</div>
+      </div>
+    </div>
+
+    <div class="panel-mid">
+      <h1 class="headline" data-i18n="tagline">Transformando o futuro com <em>propósito</em> e inovação.</h1>
+      <div class="divider-line"></div>
+      <p class="panel-desc" data-i18n="panel_desc">Acesso exclusivo para colaboradores e parceiros autorizados da British American Tobacco Brasil.</p>
+
+      <div class="badges">
+        <span class="badge-pill" data-i18n="b1">RH &amp; Benefícios</span>
+        <span class="badge-pill" data-i18n="b2">Operações</span>
+        <span class="badge-pill" data-i18n="b3">Compliance</span>
+        <span class="badge-pill" data-i18n="b4">Relatórios</span>
+      </div>
+
+      <div class="panel-stats">
+        <div class="stat-item">
+          <div class="stat-num">50+</div>
+          <div class="stat-lbl">Anos no Brasil</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">180</div>
+          <div class="stat-lbl">Países presentes</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">55k</div>
+          <div class="stat-lbl">Colaboradores</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-footer">&copy; 2026 British American Tobacco Brasil S.A.</div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="panel-right">
+    <div class="login-box">
+
+      <div class="form-tag">
+        <i class="fa-solid fa-shield-halved"></i>
+        <span>Acesso Seguro</span>
+      </div>
+
+      <h2 class="login-title" data-i18n="welcome">Bem-vindo(a)</h2>
+      <p class="login-sub" data-i18n="subtitle">Entre com suas credenciais corporativas para acessar o portal.</p>
+
+      <div class="form-error" id="form-error">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <span id="error-msg">E-mail ou senha inválidos. Tente novamente.</span>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="email" data-i18n="email_label">E-mail corporativo</label>
+        <input type="email" id="email" data-i18n-ph="email_ph" placeholder="seu.nome@bat.com" autocomplete="username"/>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="senha" data-i18n="password_label">Senha</label>
+        <div class="input-wrap">
+          <input type="password" id="senha" data-i18n-ph="password_ph" placeholder="••••••••" autocomplete="current-password"/>
+          <button class="eye-btn" onclick="togglePwd()" aria-label="Mostrar/ocultar senha" type="button">
+            <i id="eye-icon" class="fa-solid fa-eye"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <label class="check-label">
+          <input type="checkbox" id="remember"/>
+          <span data-i18n="remember">Manter conectado</span>
+        </label>
+        <a href="#" class="forgot" data-i18n="forgot">Esqueci minha senha</a>
+      </div>
+
+      <button class="btn-login" id="btnLogin" onclick="doLogin()" type="button">
+        <div class="spinner"></div>
+        <span class="btn-text" data-i18n="login_btn">Entrar no Portal</span>
+        <i class="fa-solid fa-arrow-right btn-arr"></i>
+      </button>
+
+      <div class="sep"><hr/><span data-i18n="or">ou acesse com</span><hr/></div>
+
+      <button class="btn-sso" type="button">
+        <i class="fa-solid fa-lock"></i>
+        <span data-i18n="sso_btn">Entrar via SSO corporativo</span>
+      </button>
+
+      <div class="register">
+        <span data-i18n="first_access_q">Primeiro acesso?</span>
+        <a href="#" data-i18n="first_access_a">Solicitar credenciais</a>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ── THEME ── */
+  const root = document.documentElement;
+  const savedTheme = localStorage.getItem('bat-theme') || 'light';
+  root.setAttribute('data-theme', savedTheme);
+  updateThemeUI(savedTheme);
+
+  function toggleTheme() {
+    const cur = root.getAttribute('data-theme');
+    const next = cur === 'light' ? 'dark' : 'light';
+    root.setAttribute('data-theme', next);
+    localStorage.setItem('bat-theme', next);
+    updateThemeUI(next);
+  }
+  function updateThemeUI(theme) {
+    document.getElementById('theme-icon').className = theme === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+    document.getElementById('theme-label').textContent = theme === 'dark' ? 'Claro' : 'Escuro';
+  }
+
+  /* ── LANG MENU ── */
+  function toggleLangMenu() {
+    document.getElementById('lang-menu').classList.toggle('open');
+  }
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.lang-wrap')) document.getElementById('lang-menu').classList.remove('open');
+  });
+
+  /* ── I18N ── */
+  const i18n = {
+    'pt-BR': {
+      corporate_portal:'Portal Corporativo', tagline:'Transformando o futuro com propósito e inovação.',
+      panel_desc:'Acesso exclusivo para colaboradores e parceiros autorizados da British American Tobacco Brasil.',
+      b1:'RH & Benefícios', b2:'Operações', b3:'Compliance', b4:'Relatórios',
+      welcome:'Bem-vindo(a)', subtitle:'Entre com suas credenciais corporativas para acessar o portal.',
+      email_label:'E-mail corporativo', email_ph:'seu.nome@bat.com',
+      password_label:'Senha', password_ph:'••••••••',
+      remember:'Manter conectado', forgot:'Esqueci minha senha',
+      login_btn:'Entrar no Portal', or:'ou acesse com',
+      sso_btn:'Entrar via SSO corporativo', first_access_q:'Primeiro acesso?', first_access_a:'Solicitar credenciais',
+      libras_title:'Acessibilidade em Libras', libras_hint:'Intérprete de Libras ativo',
+      libras_desc:'Esta página é a tela de acesso ao Portal Corporativo BAT Brasil.',
+      lang_label:'PT'
+    },
+    en: {
+      corporate_portal:'Corporate Portal', tagline:'Shaping the future with purpose and innovation.',
+      panel_desc:'Exclusive access for authorized employees and partners of British American Tobacco Brazil.',
+      b1:'HR & Benefits', b2:'Operations', b3:'Compliance', b4:'Reports',
+      welcome:'Welcome', subtitle:'Sign in with your corporate credentials to access the portal.',
+      email_label:'Corporate email', email_ph:'your.name@bat.com',
+      password_label:'Password', password_ph:'••••••••',
+      remember:'Keep me signed in', forgot:'Forgot password',
+      login_btn:'Sign in', or:'or sign in with',
+      sso_btn:'Sign in via Corporate SSO', first_access_q:'First access?', first_access_a:'Request credentials',
+      libras_title:'Accessibility', libras_hint:'Sign-language interpreter active',
+      libras_desc:'This is the login page for the BAT Brazil Corporate Portal.',
+      lang_label:'EN'
+    },
+    es: {
+      corporate_portal:'Portal Corporativo', tagline:'Transformando el futuro con propósito e innovación.',
+      panel_desc:'Acceso exclusivo para empleados y socios autorizados de British American Tobacco Brasil.',
+      b1:'RRHH & Beneficios', b2:'Operaciones', b3:'Cumplimiento', b4:'Informes',
+      welcome:'Bienvenido/a', subtitle:'Ingrese con sus credenciales corporativas para acceder al portal.',
+      email_label:'Correo corporativo', email_ph:'su.nombre@bat.com',
+      password_label:'Contraseña', password_ph:'••••••••',
+      remember:'Mantener sesión', forgot:'Olvidé mi contraseña',
+      login_btn:'Ingresar al Portal', or:'o acceda con',
+      sso_btn:'Ingresar vía SSO corporativo', first_access_q:'¿Primer acceso?', first_access_a:'Solicitar credenciales',
+      libras_title:'Accesibilidad', libras_hint:'Intérprete activo',
+      libras_desc:'Esta es la pantalla de acceso al Portal Corporativo BAT Brasil.',
+      lang_label:'ES'
+    },
+    de: {
+      corporate_portal:'Unternehmensportal', tagline:'Die Zukunft mit Ziel und Innovation gestalten.',
+      panel_desc:'Exklusiver Zugang für autorisierte Mitarbeiter und Partner von BAT Brasilien.',
+      b1:'HR & Leistungen', b2:'Betrieb', b3:'Compliance', b4:'Berichte',
+      welcome:'Willkommen', subtitle:'Melden Sie sich mit Ihren Firmenzugangsdaten an.',
+      email_label:'Firmen-E-Mail', email_ph:'ihr.name@bat.com',
+      password_label:'Passwort', password_ph:'••••••••',
+      remember:'Angemeldet bleiben', forgot:'Passwort vergessen',
+      login_btn:'Zum Portal anmelden', or:'oder anmelden mit',
+      sso_btn:'Via Unternehmens-SSO anmelden', first_access_q:'Erster Zugriff?', first_access_a:'Zugangsdaten anfordern',
+      libras_title:'Barrierefreiheit', libras_hint:'Gebärdensprachdolmetscher aktiv',
+      libras_desc:'Dies ist die Login-Seite für das BAT Brasilien Unternehmensportal.',
+      lang_label:'DE'
+    },
+    ru: {
+      corporate_portal:'Корпоративный портал', tagline:'Формируя будущее с целью и инновациями.',
+      panel_desc:'Эксклюзивный доступ для авторизованных сотрудников и партнёров BAT Бразилия.',
+      b1:'Кадры и льготы', b2:'Операции', b3:'Соответствие', b4:'Отчёты',
+      welcome:'Добро пожаловать', subtitle:'Войдите с корпоративными учётными данными.',
+      email_label:'Корпоративная почта', email_ph:'имя.фамилия@bat.com',
+      password_label:'Пароль', password_ph:'••••••••',
+      remember:'Оставаться в системе', forgot:'Забыл пароль',
+      login_btn:'Войти на портал', or:'или войти через',
+      sso_btn:'Войти через корпоративный SSO', first_access_q:'Первый вход?', first_access_a:'Запросить учётные данные',
+      libras_title:'Доступность', libras_hint:'Переводчик на жестовый язык активен',
+      libras_desc:'Это страница входа на корпоративный портал BAT Бразилия.',
+      lang_label:'RU'
+    },
+    zh: {
+      corporate_portal:'企业门户', tagline:'以使命与创新塑造未来。',
+      panel_desc:'仅限英美烟草巴西公司授权员工和合作伙伴访问。',
+      b1:'人力资源与福利', b2:'运营', b3:'合规', b4:'报告',
+      welcome:'欢迎', subtitle:'请使用企业凭据登录门户。',
+      email_label:'企业邮箱', email_ph:'your.name@bat.com',
+      password_label:'密码', password_ph:'••••••••',
+      remember:'保持登录', forgot:'忘记密码',
+      login_btn:'登录门户', or:'或通过以下方式登录',
+      sso_btn:'通过企业 SSO 登录', first_access_q:'首次访问？', first_access_a:'申请凭据',
+      libras_title:'无障碍服务', libras_hint:'手语翻译已激活',
+      libras_desc:'这是 BAT 巴西企业门户的登录页面。',
+      lang_label:'ZH'
+    }
+  };
+
+  let currentLang = 'pt-BR';
+  function setLang(lang) {
+    currentLang = lang;
+    const t = i18n[lang] || i18n['pt-BR'];
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (t[key]) el.textContent = t[key];
+    });
+    document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+      const key = el.getAttribute('data-i18n-ph');
+      if (t[key]) el.placeholder = t[key];
+    });
+    document.getElementById('lang-label').textContent = t.lang_label;
+    document.querySelectorAll('.lang-opt').forEach(o => o.classList.remove('active'));
+    document.querySelectorAll('.lang-opt').forEach(o => {
+      if (o.getAttribute('onclick').includes(lang)) o.classList.add('active');
+    });
+    document.getElementById('lang-menu').classList.remove('open');
+    document.documentElement.lang = lang;
+  }
+
+  /* ── PASSWORD TOGGLE ── */
+  function togglePwd() {
+    const inp = document.getElementById('senha');
+    const ico = document.getElementById('eye-icon');
+    if (inp.type === 'password') {
+      inp.type = 'text';
+      ico.className = 'fa-solid fa-eye-slash';
+    } else {
+      inp.type = 'password';
+      ico.className = 'fa-solid fa-eye';
+    }
+  }
+
+  /* ── LOGIN ── */
+  function doLogin() {
+    const email = document.getElementById('email').value.trim();
+    const senha = document.getElementById('senha').value;
+    const btn = document.getElementById('btnLogin');
+    const errBox = document.getElementById('form-error');
+
+    errBox.classList.remove('show');
+
+    if (!email || !senha) {
+      errBox.classList.add('show');
+      document.getElementById('error-msg').textContent = 'Preencha todos os campos.';
+      return;
+    }
+
+    btn.classList.add('loading');
+    btn.disabled = true;
+
+    setTimeout(() => {
+      btn.classList.remove('loading');
+      btn.disabled = false;
+      // Demo: mostrar erro
+      errBox.classList.add('show');
+      document.getElementById('error-msg').textContent = 'E-mail ou senha inválidos. Tente novamente.';
+    }, 1800);
+  }
+
+  /* Enter key support */
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') doLogin();
+  });
+
+  /* ── LIBRAS ── */
+  function toggleLibras() {
+    document.getElementById('libras-panel').classList.toggle('open');
+  }
+
+  /* ── TOAST ── */
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+</script>
+</body>
+</html>

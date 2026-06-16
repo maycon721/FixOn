@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BAT Brasil — Usuários</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>>
+<style>
+:root {
+  --bg-page: #f0f2f7;
+  --bg-card: #ffffff;
+  --bg-sidebar: #0d1b2e;
+  --bg-sidebar-hover: rgba(255,255,255,0.07);
+  --bg-sidebar-active: rgba(255,255,255,0.12);
+  --accent: #1a6fc4;
+  --accent-light: #e8f1fb;
+  --accent-glow: rgba(26,111,196,0.15);
+  --text-primary: #0d1b2e;
+  --text-secondary: #5a6a7e;
+  --text-muted: #8fa0b5;
+  --text-sidebar: rgba(255,255,255,0.75);
+  --text-sidebar-active: #ffffff;
+  --border: #e2e8f0;
+  --border-focus: #1a6fc4;
+  --green: #16a34a; --green-bg: #dcfce7; --green-text: #15803d;
+  --amber: #d97706; --amber-bg: #fef3c7; --amber-text: #b45309;
+  --red: #dc2626; --red-bg: #fee2e2; --red-text: #b91c1c;
+  --blue: #1a6fc4; --blue-bg: #e8f1fb; --blue-text: #1558a0;
+  --purple: #7c3aed; --purple-bg: #ede9fe; --purple-text: #6d28d9;
+  --sidebar-w: 256px;
+  --header-h: 64px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --shadow-card: 0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-lg: 0 4px 20px rgba(0,0,0,0.10);
+  --transition: 0.18s ease;
+}
+[data-theme="dark"] {
+  --bg-page: #0f1623;
+  --bg-card: #1a2236;
+  --bg-sidebar: #0a1120;
+  --bg-sidebar-hover: rgba(255,255,255,0.06);
+  --bg-sidebar-active: rgba(255,255,255,0.11);
+  --text-primary: #e8edf5;
+  --text-secondary: #8fa0b5;
+  --text-muted: #5a6a7e;
+  --border: #232f45;
+  --border-focus: #4a9de0;
+  --green-bg: #052e16; --green-text: #4ade80;
+  --amber-bg: #1c1400; --amber-text: #fbbf24;
+  --red-bg: #1c0404; --red-text: #f87171;
+  --blue-bg: #0c1e35; --blue-text: #60a5fa;
+  --purple-bg: #1e0d3b; --purple-text: #a78bfa;
+  --shadow-card: 0 1px 3px rgba(0,0,0,0.3);
+  --shadow-lg: 0 4px 24px rgba(0,0,0,0.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:14px}
+body{font-family:'Inter',sans-serif;background:var(--bg-page);color:var(--text-primary);min-height:100vh;display:flex;transition:background var(--transition),color var(--transition)}
+
+/* ─── SIDEBAR ─── */
+.sidebar{width:var(--sidebar-w);background:var(--bg-sidebar);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:200;transition:transform var(--transition)}
+.sb-brand{padding:20px 20px 16px;border-bottom:1px solid rgba(255,255,255,0.07);display:flex;align-items:center;gap:12px}
+.sb-logo{width:36px;height:36px;background:var(--accent);border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;flex-shrink:0}
+.sb-brand-txt strong{color:#fff;font-size:14px;font-weight:600;display:block}
+.sb-brand-txt span{color:rgba(255,255,255,0.45);font-size:11px}
+.sb-nav{flex:1;overflow-y:auto;padding:12px 12px 8px;scrollbar-width:none}
+.sb-nav::-webkit-scrollbar{display:none}
+.sb-sec{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,0.3);padding:12px 8px 4px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:var(--text-sidebar);text-decoration:none;font-size:13px;font-weight:400;cursor:pointer;transition:background var(--transition),color var(--transition);position:relative;margin-bottom:2px}
+.nav-item:hover{background:var(--bg-sidebar-hover);color:var(--text-sidebar-active)}
+.nav-item.active{background:var(--bg-sidebar-active);color:#fff;font-weight:500}
+.nav-item .fa-solid,.nav-item .fa-regular{width:16px;font-size:14px;opacity:0.75;flex-shrink:0}
+.nav-item.active .fa-solid,.nav-item.active .fa-regular{opacity:1}
+.nav-badge{margin-left:auto;background:rgba(255,255,255,0.12);color:rgba(255,255,255,0.65);font-size:10px;font-weight:600;padding:2px 7px;border-radius:10px}
+.nav-item.active .nav-badge{background:var(--accent);color:#fff}
+.sb-footer{padding:14px;border-top:1px solid rgba(255,255,255,0.07);display:flex;align-items:center;gap:10px}
+.sb-avatar-sm{width:32px;height:32px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;flex-shrink:0}
+.sb-user{flex:1;min-width:0}
+.sb-user strong{color:#fff;font-size:12px;font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-user span{color:rgba(255,255,255,0.4);font-size:10px}
+.sb-logout{background:none;border:none;color:rgba(255,255,255,0.4);cursor:pointer;font-size:15px;padding:4px;border-radius:6px;transition:color var(--transition)}
+.sb-logout:hover{color:#fff}
+
+/* ─── MAIN ─── */
+.main-wrap{margin-left:var(--sidebar-w);flex:1;min-height:100vh;display:flex;flex-direction:column}
+
+/* ─── HEADER ─── */
+.header{height:var(--header-h);background:var(--bg-card);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:16px;position:sticky;top:0;z-index:100;transition:background var(--transition)}
+.hamburger{display:none;background:none;border:none;color:var(--text-secondary);font-size:18px;cursor:pointer;padding:6px}
+.header-title{flex:1;min-width:0}
+.header-title h1{font-size:15px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.header-title p{font-size:11px;color:var(--text-muted)}
+.header-right{display:flex;align-items:center;gap:8px}
+.h-btn{background:none;border:1px solid var(--border);border-radius:8px;color:var(--text-secondary);cursor:pointer;font-size:13px;padding:6px 12px;display:flex;align-items:center;gap:6px;transition:all var(--transition);font-family:inherit}
+.h-btn:hover{background:var(--bg-page);color:var(--text-primary)}
+.h-btn-icon{background:none;border:1px solid var(--border);border-radius:8px;color:var(--text-secondary);cursor:pointer;font-size:14px;padding:7px 10px;transition:all var(--transition);position:relative}
+.h-btn-icon:hover{background:var(--bg-page);color:var(--text-primary)}
+.notif-dot{position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:#ef4444;border:2px solid var(--bg-card)}
+.h-user{display:flex;align-items:center;gap:9px;padding:4px 10px;border-radius:8px;cursor:pointer;border:1px solid transparent;transition:all var(--transition)}
+.h-user:hover{background:var(--bg-page);border-color:var(--border)}
+.h-avatar{width:30px;height:30px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:600}
+.h-user-info{line-height:1.3}
+.h-user-info strong{font-size:12px;font-weight:600;display:block}
+.h-user-info span{font-size:10px;color:var(--text-muted)}
+
+/* ─── LANG MENU ─── */
+.lang-wrap{position:relative}
+.lang-menu{position:absolute;top:calc(100% + 8px);right:0;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:6px;min-width:180px;box-shadow:var(--shadow-lg);z-index:300;display:none}
+.lang-menu.open{display:block}
+.lang-opt{padding:8px 12px;border-radius:7px;font-size:12px;cursor:pointer;color:var(--text-secondary);transition:all var(--transition)}
+.lang-opt:hover,.lang-opt.active{background:var(--accent-light);color:var(--accent)}
+
+/* ─── CONTENT ─── */
+.content{padding:24px;flex:1}
+.breadcrumb{font-size:11px;color:var(--text-muted);margin-bottom:20px;display:flex;align-items:center;gap:6px}
+.breadcrumb span{color:var(--text-primary);font-weight:500}
+
+/* ─── PAGE HD ─── */
+.page-hd{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;gap:16px}
+.page-hd h2{font-size:20px;font-weight:700;color:var(--text-primary)}
+.page-hd p{font-size:12px;color:var(--text-muted);margin-top:3px}
+.page-hd-actions{display:flex;gap:8px}
+
+/* ─── BUTTONS ─── */
+.btn-primary{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:9px 16px;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:7px;transition:all var(--transition);font-family:inherit;white-space:nowrap}
+.btn-primary:hover{background:#155fa3;transform:translateY(-1px)}
+.btn-secondary{background:var(--bg-card);color:var(--text-secondary);border:1px solid var(--border);border-radius:8px;padding:8px 14px;font-size:12px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:7px;transition:all var(--transition);font-family:inherit;white-space:nowrap}
+.btn-secondary:hover{background:var(--bg-page);color:var(--text-primary)}
+.btn-danger{background:var(--red-bg);color:var(--red-text);border:1px solid transparent;border-radius:8px;padding:8px 14px;font-size:12px;font-weight:500;cursor:pointer;font-family:inherit}
+
+/* ─── STAT CARDS ─── */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.s-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px 20px;position:relative;overflow:hidden;transition:box-shadow var(--transition)}
+.s-card:hover{box-shadow:var(--shadow-card)}
+.s-card-accent{position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--radius-lg) var(--radius-lg) 0 0}
+.s-card.total .s-card-accent{background:var(--accent)}
+.s-card.active .s-card-accent{background:var(--green)}
+.s-card.inact .s-card-accent{background:var(--amber)}
+.s-card.block .s-card-accent{background:var(--red)}
+.sc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
+.sc-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.s-card.total .sc-icon{background:var(--blue-bg);color:var(--blue)}
+.s-card.active .sc-icon{background:var(--green-bg);color:var(--green)}
+.s-card.inact .sc-icon{background:var(--amber-bg);color:var(--amber)}
+.s-card.block .sc-icon{background:var(--red-bg);color:var(--red)}
+.sc-val{font-size:28px;font-weight:700;color:var(--text-primary);line-height:1}
+.sc-lbl{font-size:12px;font-weight:500;color:var(--text-secondary);margin-top:4px}
+.sc-sub{font-size:11px;color:var(--text-muted);margin-top:2px}
+.online-pill{display:flex;align-items:center;gap:5px;background:var(--green-bg);color:var(--green-text);font-size:10px;font-weight:600;padding:3px 8px;border-radius:20px}
+.pulse-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+
+/* ─── CHARTS ROW ─── */
+.charts-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.chart-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px}
+.chart-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.chart-hd h4{font-size:13px;font-weight:600;color:var(--text-primary)}
+.chart-hd p{font-size:11px;color:var(--text-muted)}
+.chart-legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-secondary)}
+.legend-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+
+/* ─── TOOLBAR ─── */
+.toolbar-bar{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px;display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.search-box{flex:1;min-width:200px;display:flex;align-items:center;gap:9px;background:var(--bg-page);border:1px solid var(--border);border-radius:8px;padding:0 12px}
+.search-box i{color:var(--text-muted);font-size:13px}
+.search-box input{background:none;border:none;outline:none;font-family:inherit;font-size:13px;color:var(--text-primary);padding:9px 0;width:100%}
+.search-box input::placeholder{color:var(--text-muted)}
+.filter-sel{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:12px;color:var(--text-secondary);font-family:inherit;cursor:pointer;outline:none;transition:border-color var(--transition)}
+.filter-sel:focus{border-color:var(--border-focus)}
+.filter-group{display:flex;align-items:center;gap:8px}
+.filter-label{font-size:11px;color:var(--text-muted);font-weight:500;white-space:nowrap}
+.sort-sel{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12px;color:var(--text-secondary);font-family:inherit;cursor:pointer;outline:none}
+.view-toggle{display:flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;flex-shrink:0}
+.view-btn{background:none;border:none;color:var(--text-muted);cursor:pointer;padding:8px 12px;font-size:13px;transition:all var(--transition)}
+.view-btn.active,.view-btn:hover{background:var(--bg-page);color:var(--accent)}
+.results-count{font-size:11px;color:var(--text-muted);white-space:nowrap}
+
+/* ─── CARDS VIEW ─── */
+.cards-view{display:none}
+.cards-view.active{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.user-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:0;overflow:hidden;transition:box-shadow var(--transition),transform var(--transition);cursor:pointer;display:flex;flex-direction:column}
+.user-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}
+.card-top-bar{height:4px}
+.card-top-bar.ativo{background:var(--green)}
+.card-top-bar.inativo{background:var(--amber)}
+.card-top-bar.bloqueado{background:var(--red)}
+.card-body{padding:18px 18px 14px}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px}
+.card-avatar{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0;letter-spacing:-.5px}
+.card-menu-btn{background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:15px;padding:4px;border-radius:6px;transition:all var(--transition)}
+.card-menu-btn:hover{background:var(--bg-page);color:var(--text-primary)}
+.card-name{font-size:14px;font-weight:600;color:var(--text-primary);margin-bottom:2px}
+.card-role{font-size:11px;color:var(--text-muted)}
+.card-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.card-meta-item{display:flex;flex-direction:column;gap:1px}
+.card-meta-label{font-size:10px;font-weight:500;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em}
+.card-meta-val{font-size:12px;color:var(--text-secondary);font-weight:500}
+.card-footer{padding:12px 18px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--bg-page)}
+.status-badge{font-size:10px;font-weight:600;padding:3px 9px;border-radius:20px;display:flex;align-items:center;gap:4px}
+.status-badge.ativo{background:var(--green-bg);color:var(--green-text)}
+.status-badge.inativo{background:var(--amber-bg);color:var(--amber-text)}
+.status-badge.bloqueado{background:var(--red-bg);color:var(--red-text)}
+.status-dot{width:5px;height:5px;border-radius:50%}
+.status-badge.ativo .status-dot{background:var(--green)}
+.status-badge.inativo .status-dot{background:var(--amber)}
+.status-badge.bloqueado .status-dot{background:var(--red)}
+.card-actions{display:flex;gap:4px}
+.ca-btn{background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:13px;padding:5px;border-radius:6px;transition:all var(--transition)}
+.ca-btn:hover{background:var(--bg-card);color:var(--text-primary)}
+.ca-btn.del:hover{color:var(--red-text)}
+
+/* ─── PROFILE BADGE ─── */
+.profile-badge{font-size:10px;font-weight:500;padding:2px 7px;border-radius:5px}
+.profile-badge.Administrador{background:var(--purple-bg);color:var(--purple-text)}
+.profile-badge.Gerente{background:var(--blue-bg);color:var(--blue-text)}
+.profile-badge.Analista{background:var(--green-bg);color:var(--green-text)}
+.profile-badge.Operador{background:var(--amber-bg);color:var(--amber-text)}
+.profile-badge.Visualizador{background:var(--border);color:var(--text-secondary)}
+
+/* ─── TABLE ─── */
+.table-view{display:none}
+.table-view.active{display:block}
+.panel{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+.panel-hd{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.panel-hd h3{font-size:14px;font-weight:600}
+.panel-hd p{font-size:11px;color:var(--text-muted)}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead th{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);padding:10px 16px;text-align:left;border-bottom:1px solid var(--border);background:var(--bg-page);white-space:nowrap;cursor:pointer;user-select:none}
+thead th:hover{color:var(--text-primary)}
+thead th .sort-arrow{margin-left:4px;opacity:0.4}
+thead th.sorted .sort-arrow{opacity:1;color:var(--accent)}
+tbody tr{border-bottom:1px solid var(--border);transition:background var(--transition);cursor:pointer}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--bg-page)}
+tbody td{padding:12px 16px;font-size:12px;color:var(--text-secondary)}
+.tbl-user{display:flex;align-items:center;gap:10px}
+.tbl-avatar{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0}
+.tbl-name{font-weight:600;color:var(--text-primary);font-size:13px}
+.tbl-email{font-size:11px;color:var(--text-muted)}
+.tbl-actions{display:flex;gap:4px}
+.pagination{padding:12px 20px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pag-info{font-size:11px;color:var(--text-muted)}
+.pag-btns{display:flex;gap:4px}
+.pag-btn{background:none;border:1px solid var(--border);border-radius:6px;color:var(--text-secondary);cursor:pointer;padding:5px 10px;font-size:12px;transition:all var(--transition)}
+.pag-btn:hover,.pag-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.pag-btn:disabled{opacity:0.4;cursor:not-allowed}
+
+/* ─── EMPTY ─── */
+.empty-state{text-align:center;padding:60px 24px;color:var(--text-muted)}
+.empty-state i{font-size:36px;margin-bottom:12px;opacity:0.4}
+.empty-state p{font-size:13px}
+
+/* ─── MODAL ─── */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:400;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity var(--transition);backdrop-filter:blur(2px)}
+.modal-bg.open{opacity:1;pointer-events:all}
+.modal{background:var(--bg-card);border-radius:16px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;transform:translateY(8px);transition:transform var(--transition)}
+.modal-bg.open .modal{transform:translateY(0)}
+.modal-hd{padding:20px 24px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+.modal-hd-icon{width:38px;height:38px;border-radius:10px;background:var(--accent-light);display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:16px;flex-shrink:0}
+.modal-hd-txt h3{font-size:14px;font-weight:600;color:var(--text-primary)}
+.modal-hd-txt p{font-size:11px;color:var(--text-muted)}
+.modal-cls{margin-left:auto;background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:16px;border-radius:6px;padding:4px;transition:all var(--transition)}
+.modal-cls:hover{background:var(--bg-page);color:var(--text-primary)}
+.modal-body{padding:20px 24px}
+.form-section{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin-bottom:12px;margin-top:16px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.form-section:first-child{margin-top:0}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:0}
+.form-grp{display:flex;flex-direction:column;gap:5px}
+.form-grp label{font-size:11px;font-weight:500;color:var(--text-secondary)}
+.form-grp input,.form-grp select,.form-grp textarea{background:var(--bg-page);border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-size:12px;color:var(--text-primary);font-family:inherit;outline:none;transition:border-color var(--transition)}
+.form-grp input:focus,.form-grp select:focus{border-color:var(--border-focus)}
+.modal-ft{padding:16px 24px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end}
+.btn-cancel{background:none;border:1px solid var(--border);border-radius:8px;padding:9px 16px;font-size:12px;font-weight:500;color:var(--text-secondary);cursor:pointer;font-family:inherit;transition:all var(--transition)}
+.btn-cancel:hover{background:var(--bg-page)}
+
+/* ─── AVATAR PREVIEW ─── */
+.avatar-preview{display:flex;align-items:center;gap:12px;background:var(--bg-page);border:1px solid var(--border);border-radius:10px;padding:12px 16px;margin-bottom:16px}
+.av-preview-circle{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0;letter-spacing:-.5px}
+.av-preview-info strong{font-size:13px;font-weight:600;color:var(--text-primary);display:block}
+.av-preview-info p{font-size:11px;color:var(--text-muted);margin-top:1px}
+
+/* ─── RESET / CONFIRM MODALS ─── */
+.reset-modal,.confirm-modal{background:var(--bg-card);border-radius:16px;width:100%;max-width:380px;overflow:hidden;transform:translateY(8px);transition:transform var(--transition)}
+.modal-bg.open .reset-modal,.modal-bg.open .confirm-modal{transform:translateY(0)}
+.reset-body,.confirm-body{padding:28px 24px 20px;text-align:center}
+.reset-icon,.confirm-icon{width:52px;height:52px;border-radius:14px;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-size:22px}
+.reset-icon{background:var(--blue-bg);color:var(--accent)}
+.confirm-icon{background:var(--red-bg);color:var(--red-text)}
+.reset-body h3,.confirm-body h3{font-size:15px;font-weight:700;color:var(--text-primary);margin-bottom:8px}
+.reset-body p,.confirm-body p{font-size:12px;color:var(--text-muted);line-height:1.6}
+.new-pass-box{display:flex;align-items:center;justify-content:space-between;background:var(--bg-page);border:1px solid var(--border);border-radius:9px;padding:10px 14px;margin:16px 0 8px;font-family:monospace;font-size:16px;font-weight:700;letter-spacing:.05em;color:var(--text-primary)}
+.copy-btn{background:var(--accent-light);border:none;color:var(--accent);border-radius:6px;padding:5px 9px;cursor:pointer;font-size:13px;transition:all var(--transition)}
+.copy-btn:hover{background:var(--accent);color:#fff}
+.confirm-ft,.reset-ft{padding:0 24px 20px;display:flex;gap:8px}
+.btn-confirm-cancel{flex:1;background:none;border:1px solid var(--border);border-radius:8px;padding:9px;font-size:12px;font-weight:500;color:var(--text-secondary);cursor:pointer;font-family:inherit;transition:all var(--transition)}
+.btn-confirm-cancel:hover{background:var(--bg-page)}
+.btn-confirm-del{flex:1;background:var(--red-text);border:none;border-radius:8px;padding:9px;font-size:12px;font-weight:600;color:#fff;cursor:pointer;font-family:inherit;transition:all var(--transition)}
+.btn-confirm-del:hover{background:#991b1b}
+
+/* ─── HISTÓRICO PANEL ─── */
+.history-panel{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);margin-bottom:16px;overflow:hidden}
+.history-hd{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.history-hd h4{font-size:13px;font-weight:600;color:var(--text-primary);display:flex;align-items:center;gap:8px}
+.history-body{padding:0}
+.hist-item{display:flex;align-items:center;gap:12px;padding:11px 18px;border-bottom:1px solid var(--border);transition:background var(--transition)}
+.hist-item:last-child{border-bottom:none}
+.hist-item:hover{background:var(--bg-page)}
+.hist-icon{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.hist-icon.add{background:var(--green-bg);color:var(--green-text)}
+.hist-icon.edit{background:var(--blue-bg);color:var(--blue-text)}
+.hist-icon.del{background:var(--red-bg);color:var(--red-text)}
+.hist-icon.lock{background:var(--amber-bg);color:var(--amber-text)}
+.hist-txt{flex:1;min-width:0}
+.hist-txt strong{font-size:12px;font-weight:500;color:var(--text-primary);display:block}
+.hist-txt span{font-size:11px;color:var(--text-muted)}
+.hist-time{font-size:10px;color:var(--text-muted);white-space:nowrap}
+.history-toggle-btn{font-size:11px;color:var(--accent);background:none;border:none;cursor:pointer;font-family:inherit;font-weight:500}
+
+/* ─── TOAST ─── */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--text-primary);color:var(--bg-card);border-radius:10px;padding:12px 18px;font-size:12px;font-weight:500;display:flex;align-items:center;gap:9px;z-index:1000;transform:translateY(80px);opacity:0;transition:all 0.3s ease;max-width:320px;box-shadow:var(--shadow-lg)}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success i{color:#4ade80}
+.toast.error i{color:#f87171}
+
+/* ─── OVERLAY ─── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:150;display:none}
+.overlay.show{display:block}
+
+/* ─── EXPORT DROPDOWN ─── */
+.export-wrap{position:relative}
+.export-menu{position:absolute;top:calc(100% + 6px);right:0;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:6px;min-width:160px;box-shadow:var(--shadow-lg);z-index:200;display:none}
+.export-menu.open{display:block}
+.export-opt{padding:8px 12px;border-radius:7px;font-size:12px;cursor:pointer;color:var(--text-secondary);transition:all var(--transition);display:flex;align-items:center;gap:8px}
+.export-opt:hover{background:var(--bg-page);color:var(--text-primary)}
+
+/* ─── ADVANCED FILTER PANEL ─── */
+.adv-filter{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 20px;margin-bottom:14px;display:none}
+.adv-filter.open{display:block}
+.adv-filter-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.adv-filter-actions{display:flex;gap:8px;margin-top:14px;justify-content:flex-end}
+
+/* ─── LIBRAS ─── */
+.libras-fab{position:fixed;bottom:24px;left:24px;width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;border:none;font-size:18px;cursor:pointer;box-shadow:var(--shadow-lg);z-index:300;transition:all var(--transition)}
+.libras-fab:hover{transform:scale(1.08)}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:1100px){.stats-grid{grid-template-columns:repeat(2,1fr)}.charts-row{grid-template-columns:1fr}}
+@media(max-width:768px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}.main-wrap{margin-left:0}.hamburger{display:flex}.stats-grid{grid-template-columns:1fr 1fr}.form-grid{grid-template-columns:1fr}.toolbar-bar{gap:8px}}
+@media(max-width:480px){.stats-grid{grid-template-columns:1fr}.page-hd{flex-direction:column}.page-hd-actions{width:100%}}
+</style>
+</head>
+<body>
+
+<!-- OVERLAY -->
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<!-- ══ TOAST ══ -->
+<div class="toast" id="toast"><i id="toast-icon" class="fa-solid fa-check-circle"></i><span id="toast-msg"></span></div>
+
+<!-- ══ MODAL: ADICIONAR / EDITAR USUÁRIO ══ -->
+<div class="modal-bg" id="modal-user">
+  <div class="modal">
+    <div class="modal-hd">
+      <div class="modal-hd-icon"><i class="fa-solid fa-user-pen"></i></div>
+      <div class="modal-hd-txt">
+        <h3 id="modal-title">Novo Usuário</h3>
+        <p id="modal-sub">Preencha os dados do colaborador</p>
+      </div>
+      <button class="modal-cls" onclick="closeModal('modal-user')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="avatar-preview">
+        <div class="av-preview-circle" id="av-preview" style="background:#1a6fc4">JD</div>
+        <div class="av-preview-info">
+          <strong id="av-name-preview">João da Silva</strong>
+          <p>Avatar gerado automaticamente pelas iniciais do nome.</p>
+        </div>
+      </div>
+      <div class="form-section">Informações Pessoais</div>
+      <div class="form-grid">
+        <div class="form-grp">
+          <label>Nome Completo</label>
+          <input type="text" id="f-name" placeholder="João da Silva" oninput="updateAvatarPreview()"/>
+        </div>
+        <div class="form-grp">
+          <label>E-mail</label>
+          <input type="email" id="f-email" placeholder="joao.silva@bat.com"/>
+        </div>
+      </div>
+      <div class="form-grid" style="margin-top:12px">
+        <div class="form-grp">
+          <label>Cargo</label>
+          <input type="text" id="f-role" placeholder="Ex.: Analista Sênior"/>
+        </div>
+        <div class="form-grp">
+          <label>Departamento</label>
+          <select id="f-dept">
+            <option>Operações</option><option>Tecnologia</option><option>RH</option>
+            <option>Financeiro</option><option>Logística</option><option>Compliance</option>
+            <option>Marketing</option><option>Jurídico</option><option>Produção</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-section">Acesso ao Sistema</div>
+      <div class="form-grid">
+        <div class="form-grp">
+          <label>Status</label>
+          <select id="f-status">
+            <option value="ativo">Ativo</option>
+            <option value="inativo">Inativo</option>
+            <option value="bloqueado">Bloqueado</option>
+          </select>
+        </div>
+        <div class="form-grp">
+          <label>Perfil</label>
+          <select id="f-profile">
+            <option>Administrador</option><option>Gerente</option>
+            <option>Analista</option><option>Operador</option><option>Visualizador</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-section">Observações</div>
+      <div class="form-grp">
+        <label>Notas internas</label>
+        <textarea id="f-notes" rows="2" style="resize:vertical" placeholder="Observações sobre este usuário (opcional)..."></textarea>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn-cancel" onclick="closeModal('modal-user')">Cancelar</button>
+      <button class="btn-primary" onclick="saveUser()">
+        <i class="fa-solid fa-floppy-disk"></i><span id="save-btn-label">Salvar</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: RESETAR SENHA ══ -->
+<div class="modal-bg" id="modal-reset">
+  <div class="reset-modal">
+    <div class="reset-body">
+      <div class="reset-icon"><i class="fa-solid fa-key"></i></div>
+      <h3>Redefinir Senha</h3>
+      <p>Nova senha temporária gerada. Compartilhe com segurança com o usuário.</p>
+      <div class="new-pass-box">
+        <span id="new-pass">BAT@2026!</span>
+        <button class="copy-btn" onclick="copyPass()" title="Copiar"><i class="fa-regular fa-copy"></i></button>
+      </div>
+      <p style="font-size:11px;color:var(--text-muted)">O usuário deverá alterar a senha no próximo acesso.</p>
+    </div>
+    <div class="confirm-ft">
+      <button class="btn-confirm-cancel" onclick="closeModal('modal-reset')">Fechar</button>
+      <button class="btn-primary" style="flex:1;justify-content:center" onclick="closeModal('modal-reset')">
+        <i class="fa-solid fa-paper-plane"></i> Enviar por E-mail
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: CONFIRMAR EXCLUSÃO ══ -->
+<div class="modal-bg" id="modal-confirm">
+  <div class="confirm-modal">
+    <div class="confirm-body">
+      <div class="confirm-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+      <h3>Excluir Usuário</h3>
+      <p id="confirm-del-msg">Tem certeza que deseja excluir este usuário? Esta ação não pode ser desfeita.</p>
+    </div>
+    <div class="confirm-ft">
+      <button class="btn-confirm-cancel" onclick="closeModal('modal-confirm')">Cancelar</button>
+      <button class="btn-confirm-del" id="btn-do-del">Excluir</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: HISTÓRICO DO USUÁRIO ══ -->
+<div class="modal-bg" id="modal-history">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-hd">
+      <div class="modal-hd-icon" style="background:var(--blue-bg);color:var(--blue)"><i class="fa-solid fa-clock-rotate-left"></i></div>
+      <div class="modal-hd-txt">
+        <h3>Histórico de Atividades</h3>
+        <p id="history-user-name">—</p>
+      </div>
+      <button class="modal-cls" onclick="closeModal('modal-history')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body" id="history-body" style="padding-top:0"></div>
+    <div class="modal-ft">
+      <button class="btn-cancel" onclick="closeModal('modal-history')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ LIBRAS ══ -->
+<button class="libras-fab" onclick="showToast('Libras: intérprete ativo','fa-hands');" title="Acessibilidade em Libras"><i class="fa-solid fa-hands"></i></button>
+
+<!-- ══════════ SIDEBAR ══════════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sb-brand">
+    <div class="sb-logo"><i class="fa-solid fa-layer-group"></i></div>
+    <div class="sb-brand-txt"><strong>BAT Brasil</strong><span>Painel Administrativo</span></div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-sec">Principal</div>
+    <a class="nav-item" href="#"><i class="fa-solid fa-gauge-high"></i><span>Dashboard</span></a>
+    <div class="sb-sec">Gerenciamento</div>
+    <a class="nav-item" href="#"><i class="fa-solid fa-gears"></i><span>Máquinas</span><span class="nav-badge">247</span></a>
+    <a class="nav-item active"><i class="fa-solid fa-users"></i><span>Usuários</span><span class="nav-badge" id="sb-count">12</span></a>
+    <a class="nav-item" href="#"><i class="fa-solid fa-ticket"></i><span>Chamados</span><span class="nav-badge">18</span></a>
+    <div class="sb-sec">Relatórios</div>
+    <a class="nav-item" href="#"><i class="fa-solid fa-chart-bar"></i><span>Analytics</span></a>
+    <a class="nav-item" href="#"><i class="fa-solid fa-file-export"></i><span>Exportações</span></a>
+    <div class="sb-sec">Conta</div>
+    <a class="nav-item" href="#"><i class="fa-solid fa-circle-user"></i><span>Meu Perfil</span></a>
+    <a class="nav-item" href="#"><i class="fa-solid fa-sliders"></i><span>Configurações</span></a>
+  </nav>
+  <div class="sb-footer">
+    <div class="sb-avatar-sm" style="background:var(--accent)"><i class="fa-solid fa-user"></i></div>
+    <div class="sb-user"><strong>Admin BAT</strong><span>Administrador</span></div>
+    <button class="sb-logout" onclick="showToast('Sessão encerrada','fa-arrow-right-from-bracket')"><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
+  </div>
+</aside>
+
+<!-- ══════════ MAIN ══════════ -->
+<div class="main-wrap">
+
+  <!-- HEADER -->
+  <header class="header">
+    <button class="hamburger" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+    <div class="header-title">
+      <h1>Gerenciamento de Usuários</h1>
+      <p>BAT Brasil · Controle de Acesso</p>
+    </div>
+    <div class="header-right" style="margin-left:auto;display:flex;align-items:center;gap:8px">
+      <button class="h-btn" onclick="toggleTheme()">
+        <i id="theme-icon" class="fa-solid fa-moon"></i>
+        <span id="theme-label">Escuro</span>
+      </button>
+      <div class="lang-wrap">
+        <button class="h-btn" onclick="toggleLangMenu()">
+          <i class="fa-solid fa-globe"></i><span id="lang-label">PT</span>
+          <i class="fa-solid fa-chevron-down" style="font-size:9px"></i>
+        </button>
+        <div class="lang-menu" id="lang-menu">
+          <div class="lang-opt active" onclick="setLang('pt-BR')">🇧🇷 Português (BR)</div>
+          <div class="lang-opt" onclick="setLang('en')">🇺🇸 English</div>
+          <div class="lang-opt" onclick="setLang('es')">🇪🇸 Español</div>
+          <div class="lang-opt" onclick="setLang('de')">🇩🇪 Deutsch</div>
+          <div class="lang-opt" onclick="setLang('ru')">🇷🇺 Русский</div>
+          <div class="lang-opt" onclick="setLang('zh')">🇨🇳 中文</div>
+        </div>
+      </div>
+      <button class="h-btn-icon" onclick="showToast('Busca global em breve','fa-magnifying-glass')"><i class="fa-solid fa-magnifying-glass"></i></button>
+      <button class="h-btn-icon" style="position:relative" onclick="showToast('Nenhuma notificação nova','fa-bell')">
+        <i class="fa-solid fa-bell"></i><span class="notif-dot"></span>
+      </button>
+      <div class="h-user">
+        <div class="h-avatar">AB</div>
+        <div class="h-user-info"><strong>Admin BAT</strong><span>Administrador</span></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENT -->
+  <main class="content">
+    <div class="breadcrumb">
+      <i class="fa-solid fa-house"></i> Home
+      <i class="fa-solid fa-chevron-right"></i>
+      <span>Usuários</span>
+    </div>
+
+    <!-- PAGE HEADER -->
+    <div class="page-hd">
+      <div>
+        <h2>Gerenciamento de Usuários</h2>
+        <p>Gerencie colaboradores, permissões e acessos do sistema BAT Brasil</p>
+      </div>
+      <div class="page-hd-actions">
+        <div class="export-wrap">
+          <button class="btn-secondary" onclick="toggleExportMenu()">
+            <i class="fa-solid fa-file-export"></i> Exportar
+          </button>
+          <div class="export-menu" id="export-menu">
+            <div class="export-opt" onclick="exportCSV()"><i class="fa-solid fa-file-csv"></i> Exportar CSV</div>
+            <div class="export-opt" onclick="exportJSON()"><i class="fa-solid fa-file-code"></i> Exportar JSON</div>
+            <div class="export-opt" onclick="printList()"><i class="fa-solid fa-print"></i> Imprimir lista</div>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="openAddModal()">
+          <i class="fa-solid fa-user-plus"></i> Novo Usuário
+        </button>
+      </div>
+    </div>
+
+    <!-- STAT CARDS -->
+    <div class="stats-grid">
+      <div class="s-card total">
+        <div class="s-card-accent"></div>
+        <div class="sc-top">
+          <div class="sc-icon"><i class="fa-solid fa-users"></i></div>
+          <div class="online-pill"><span class="pulse-dot"></span><span id="online-count">3</span> online</div>
+        </div>
+        <div class="sc-val" id="cnt-total">0</div>
+        <div class="sc-lbl">Total de Usuários</div>
+        <div class="sc-sub">Colaboradores cadastrados</div>
+      </div>
+      <div class="s-card active">
+        <div class="s-card-accent"></div>
+        <div class="sc-top"><div class="sc-icon"><i class="fa-solid fa-circle-check"></i></div></div>
+        <div class="sc-val" id="cnt-active">0</div>
+        <div class="sc-lbl">Usuários Ativos</div>
+        <div class="sc-sub">Com acesso liberado</div>
+      </div>
+      <div class="s-card inact">
+        <div class="s-card-accent"></div>
+        <div class="sc-top"><div class="sc-icon"><i class="fa-solid fa-user-clock"></i></div></div>
+        <div class="sc-val" id="cnt-inact">0</div>
+        <div class="sc-lbl">Usuários Inativos</div>
+        <div class="sc-sub">Acesso suspenso</div>
+      </div>
+      <div class="s-card block">
+        <div class="s-card-accent"></div>
+        <div class="sc-top"><div class="sc-icon"><i class="fa-solid fa-user-lock"></i></div></div>
+        <div class="sc-val" id="cnt-block">0</div>
+        <div class="sc-lbl">Usuários Bloqueados</div>
+        <div class="sc-sub">Aguardando revisão</div>
+      </div>
+    </div>
+
+    <!-- CHARTS -->
+    <div class="charts-row">
+      <div class="chart-card">
+        <div class="chart-hd">
+          <div><h4>Distribuição por Departamento</h4><p>Usuários ativos por área</p></div>
+        </div>
+        <div class="chart-legend" id="dept-legend"></div>
+        <div style="position:relative;width:100%;height:200px;margin-top:12px">
+          <canvas id="chartDept" role="img" aria-label="Distribuição de usuários por departamento">Distribuição por departamento.</canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-hd">
+          <div><h4>Status dos Usuários</h4><p>Visão geral de acessos</p></div>
+        </div>
+        <div class="chart-legend" id="status-legend"></div>
+        <div style="position:relative;width:100%;height:200px;margin-top:12px">
+          <canvas id="chartStatus" role="img" aria-label="Status dos usuários: ativos, inativos e bloqueados">Status geral.</canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTÓRICO RECENTE -->
+    <div class="history-panel" id="history-panel">
+      <div class="history-hd">
+        <h4><i class="fa-solid fa-clock-rotate-left" style="color:var(--accent)"></i> Atividade Recente</h4>
+        <button class="history-toggle-btn" onclick="toggleHistory()">Ocultar</button>
+      </div>
+      <div class="history-body" id="main-history-body"></div>
+    </div>
+
+    <!-- SEARCH & FILTER BAR -->
+    <div class="toolbar-bar">
+      <div class="search-box" style="flex:1;min-width:180px">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="search-input" placeholder="Buscar por nome, e-mail, cargo ou departamento..." oninput="renderView()"/>
+      </div>
+      <select class="filter-sel" id="filter-status" onchange="renderView()">
+        <option value="">Todos os status</option>
+        <option value="ativo">Ativo</option>
+        <option value="inativo">Inativo</option>
+        <option value="bloqueado">Bloqueado</option>
+      </select>
+      <select class="filter-sel" id="filter-dept" onchange="renderView()">
+        <option value="">Todos os depts.</option>
+        <option>Operações</option><option>Tecnologia</option><option>RH</option>
+        <option>Financeiro</option><option>Logística</option><option>Compliance</option>
+        <option>Marketing</option><option>Jurídico</option><option>Produção</option>
+      </select>
+      <select class="filter-sel" id="filter-profile" onchange="renderView()">
+        <option value="">Todos os perfis</option>
+        <option>Administrador</option><option>Gerente</option>
+        <option>Analista</option><option>Operador</option><option>Visualizador</option>
+      </select>
+      <button class="btn-secondary" onclick="toggleAdvFilter()" id="adv-filter-btn">
+        <i class="fa-solid fa-sliders"></i> Filtro avançado
+      </button>
+      <span class="results-count" id="results-count">— resultados</span>
+      <div class="view-toggle">
+        <button class="view-btn active" id="btn-card-view" onclick="setView('cards')" title="Cards"><i class="fa-solid fa-grip"></i></button>
+        <button class="view-btn" id="btn-table-view" onclick="setView('table')" title="Tabela"><i class="fa-solid fa-list"></i></button>
+      </div>
+    </div>
+
+    <!-- FILTRO AVANÇADO -->
+    <div class="adv-filter" id="adv-filter">
+      <div class="adv-filter-grid">
+        <div class="form-grp">
+          <label>Ordenar por</label>
+          <select id="sort-by" onchange="renderView()">
+            <option value="name">Nome (A–Z)</option>
+            <option value="name-desc">Nome (Z–A)</option>
+            <option value="dept">Departamento</option>
+            <option value="last">Último acesso</option>
+            <option value="status">Status</option>
+          </select>
+        </div>
+        <div class="form-grp">
+          <label>Cadastrado após</label>
+          <input type="date" id="filter-date-from" onchange="renderView()"/>
+        </div>
+        <div class="form-grp">
+          <label>Cadastrado antes</label>
+          <input type="date" id="filter-date-to" onchange="renderView()"/>
+        </div>
+        <div class="form-grp" style="justify-content:flex-end;flex-direction:row;align-items:flex-end;gap:8px">
+          <button class="btn-secondary" onclick="clearFilters()"><i class="fa-solid fa-rotate-left"></i> Limpar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARDS VIEW -->
+    <div class="cards-view active" id="cards-view"></div>
+
+    <!-- TABLE VIEW -->
+    <div class="table-view" id="table-view">
+      <div class="panel">
+        <div class="panel-hd">
+          <div>
+            <h3>Lista de Usuários</h3>
+            <p id="tbl-count-info"></p>
+          </div>
+          <button class="btn-primary" style="font-size:11px;padding:7px 13px" onclick="openAddModal()">
+            <i class="fa-solid fa-user-plus"></i> Novo Usuário
+          </button>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th onclick="sortTable('name')">Usuário <span class="sort-arrow">↕</span></th>
+                <th onclick="sortTable('role')">Cargo <span class="sort-arrow">↕</span></th>
+                <th onclick="sortTable('dept')">Departamento <span class="sort-arrow">↕</span></th>
+                <th onclick="sortTable('status')">Status <span class="sort-arrow">↕</span></th>
+                <th onclick="sortTable('profile')">Perfil <span class="sort-arrow">↕</span></th>
+                <th onclick="sortTable('last')">Último Acesso <span class="sort-arrow">↕</span></th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <div class="pag-info" id="pag-info"></div>
+          <div class="pag-btns" id="pag-btns"></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ─── DATA ───
+const AVATARS_COLORS = ['#1a6fc4','#16a34a','#9333ea','#d97706','#dc2626','#0891b2','#7c3aed','#be185d','#059669'];
+const USERS_KEY = 'bat_users_v2';
+const HISTORY_KEY = 'bat_history_v2';
+
+const SAMPLE_USERS = [
+  {id:1,name:'Ana Lima',email:'ana.lima@bat.com',role:'Diretora de Operações',dept:'Operações',status:'ativo',profile:'Administrador',last:'2025-06-15 09:12',notes:'',created:'2024-01-10'},
+  {id:2,name:'Bruno Mendes',email:'bruno.mendes@bat.com',role:'Analista de TI',dept:'Tecnologia',status:'ativo',profile:'Analista',last:'2025-06-14 17:45',notes:'',created:'2024-02-20'},
+  {id:3,name:'Carla Souza',email:'carla.souza@bat.com',role:'Coordenadora de RH',dept:'RH',status:'ativo',profile:'Gerente',last:'2025-06-13 11:30',notes:'',created:'2024-01-15'},
+  {id:4,name:'Diego Ferreira',email:'diego.ferreira@bat.com',role:'Analista Financeiro',dept:'Financeiro',status:'inativo',profile:'Analista',last:'2025-05-28 08:00',notes:'Licença médica',created:'2024-03-05'},
+  {id:5,name:'Elena Costa',email:'elena.costa@bat.com',role:'Operadora Logística',dept:'Logística',status:'ativo',profile:'Operador',last:'2025-06-15 10:05',notes:'',created:'2024-04-12'},
+  {id:6,name:'Fábio Santos',email:'fabio.santos@bat.com',role:'Analista de Compliance',dept:'Compliance',status:'bloqueado',profile:'Analista',last:'2025-04-10 14:22',notes:'Investigação em curso',created:'2024-02-28'},
+  {id:7,name:'Gabriela Nunes',email:'gabriela.nunes@bat.com',role:'Gerente de Marketing',dept:'Marketing',status:'ativo',profile:'Gerente',last:'2025-06-14 16:00',notes:'',created:'2024-01-20'},
+  {id:8,name:'Henrique Alves',email:'henrique.alves@bat.com',role:'Advogado Sênior',dept:'Jurídico',status:'ativo',profile:'Analista',last:'2025-06-12 09:30',notes:'',created:'2024-05-01'},
+  {id:9,name:'Isabela Rocha',email:'isabela.rocha@bat.com',role:'Supervisora de Produção',dept:'Produção',status:'ativo',profile:'Gerente',last:'2025-06-15 07:55',notes:'',created:'2024-03-18'},
+  {id:10,name:'João Pedro',email:'joao.pedro@bat.com',role:'Operador de Máquinas',dept:'Produção',status:'inativo',profile:'Operador',last:'2025-06-01 15:10',notes:'',created:'2024-06-10'},
+  {id:11,name:'Karen Vieira',email:'karen.vieira@bat.com',role:'Analista de Dados',dept:'Tecnologia',status:'ativo',profile:'Analista',last:'2025-06-15 11:30',notes:'',created:'2024-04-05'},
+  {id:12,name:'Lucas Martins',email:'lucas.martins@bat.com',role:'Visualizador Externo',dept:'Compliance',status:'bloqueado',profile:'Visualizador',last:'2025-03-22 10:00',notes:'Contrato encerrado',created:'2024-07-01'},
+];
+
+const SAMPLE_HISTORY = [
+  {type:'add',msg:'Ana Lima foi cadastrada no sistema','user':'Admin BAT',time:'15/06 09:01'},
+  {type:'edit',msg:'Perfil de Bruno Mendes atualizado','user':'Admin BAT',time:'14/06 17:30'},
+  {type:'lock',msg:'Fábio Santos foi bloqueado','user':'Admin BAT',time:'10/04 14:20'},
+  {type:'del',msg:'Usuário temporário removido','user':'Admin BAT',time:'01/04 11:00'},
+  {type:'add',msg:'Karen Vieira foi cadastrada','user':'Admin BAT',time:'05/04 08:45'},
+];
+
+let users = JSON.parse(localStorage.getItem(USERS_KEY) || 'null') || SAMPLE_USERS.map((u,i)=>({...u,color:AVATARS_COLORS[i%AVATARS_COLORS.length]}));
+let history = JSON.parse(localStorage.getItem(HISTORY_KEY) || 'null') || [...SAMPLE_HISTORY];
+let editingId = null;
+let deleteId = null;
+let currentView = 'cards';
+let currentPage = 1;
+const PER_PAGE = 8;
+let tableSortCol = 'name';
+let tableSortDir = 1;
+let historyVisible = true;
+
+function saveData(){
+  localStorage.setItem(USERS_KEY, JSON.stringify(users));
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+}
+
+// ─── AVATAR ───
+function getInitials(name){
+  return name.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'?';
+}
+function avatarColor(name){
+  let h=0; for(let c of name){h=(h*31+c.charCodeAt(0))%AVATARS_COLORS.length;} return AVATARS_COLORS[Math.abs(h)];
+}
+
+// ─── STATS ───
+function updateStats(){
+  const tot=users.length, act=users.filter(u=>u.status==='ativo').length;
+  const ina=users.filter(u=>u.status==='inativo').length, blk=users.filter(u=>u.status==='bloqueado').length;
+  document.getElementById('cnt-total').textContent=tot;
+  document.getElementById('cnt-active').textContent=act;
+  document.getElementById('cnt-inact').textContent=ina;
+  document.getElementById('cnt-block').textContent=blk;
+  document.getElementById('sb-count').textContent=tot;
+  updateCharts(act,ina,blk);
+}
+
+// ─── CHARTS ───
+let chartDept=null, chartStatus=null;
+function updateCharts(act,ina,blk){
+  const depts = [...new Set(users.map(u=>u.dept))];
+  const deptCounts = depts.map(d=>users.filter(u=>u.dept===d).length);
+  const deptColors = ['#1a6fc4','#16a34a','#9333ea','#d97706','#dc2626','#0891b2','#7c3aed','#be185d','#059669'];
+
+  // Dept chart
+  if(chartDept){chartDept.destroy();}
+  const legendEl=document.getElementById('dept-legend');
+  legendEl.innerHTML=depts.map((d,i)=>`<span class="legend-item"><span class="legend-dot" style="background:${deptColors[i%deptColors.length]}"></span>${d} (${deptCounts[i]})</span>`).join('');
+  const ctxD=document.getElementById('chartDept').getContext('2d');
+  chartDept=new Chart(ctxD,{
+    type:'bar',
+    data:{labels:depts,datasets:[{label:'Usuários',data:deptCounts,backgroundColor:deptColors.slice(0,depts.length),borderRadius:5,borderSkipped:false}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{size:10},color:'#8fa0b5'}},y:{grid:{color:'rgba(0,0,0,0.05)'},ticks:{font:{size:10},color:'#8fa0b5',stepSize:1}}}}
+  });
+
+  // Status donut
+  if(chartStatus){chartStatus.destroy();}
+  const sLegend=document.getElementById('status-legend');
+  sLegend.innerHTML=`<span class="legend-item"><span class="legend-dot" style="background:#16a34a"></span>Ativo (${act})</span><span class="legend-item"><span class="legend-dot" style="background:#d97706"></span>Inativo (${ina})</span><span class="legend-item"><span class="legend-dot" style="background:#dc2626"></span>Bloqueado (${blk})</span>`;
+  const ctxS=document.getElementById('chartStatus').getContext('2d');
+  chartStatus=new Chart(ctxS,{
+    type:'doughnut',
+    data:{labels:['Ativo','Inativo','Bloqueado'],datasets:[{data:[act,ina,blk],backgroundColor:['#16a34a','#d97706','#dc2626'],borderWidth:2,borderColor:'var(--bg-card)'}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'70%',plugins:{legend:{display:false}}}
+  });
+}
+
+// ─── FILTERS ───
+function getFiltered(){
+  const q=(document.getElementById('search-input').value||'').toLowerCase();
+  const fs=document.getElementById('filter-status').value;
+  const fd=document.getElementById('filter-dept').value;
+  const fp=document.getElementById('filter-profile').value;
+  const df=document.getElementById('filter-date-from')?.value||'';
+  const dt=document.getElementById('filter-date-to')?.value||'';
+  const sb=document.getElementById('sort-by')?.value||'name';
+
+  let list=users.filter(u=>{
+    if(q && !`${u.name} ${u.email} ${u.dept} ${u.role}`.toLowerCase().includes(q)) return false;
+    if(fs && u.status!==fs) return false;
+    if(fd && u.dept!==fd) return false;
+    if(fp && u.profile!==fp) return false;
+    if(df && u.created < df) return false;
+    if(dt && u.created > dt) return false;
+    return true;
+  });
+
+  list.sort((a,b)=>{
+    if(sb==='name') return a.name.localeCompare(b.name);
+    if(sb==='name-desc') return b.name.localeCompare(a.name);
+    if(sb==='dept') return a.dept.localeCompare(b.dept);
+    if(sb==='status') return a.status.localeCompare(b.status);
+    if(sb==='last') return (b.last||'').localeCompare(a.last||'');
+    return 0;
+  });
+  return list;
+}
+
+function clearFilters(){
+  ['search-input','filter-status','filter-dept','filter-profile'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.value='';
+  });
+  ['filter-date-from','filter-date-to'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.value='';
+  });
+  renderView();
+}
+
+// ─── RENDER ───
+function renderView(){
+  const filtered=getFiltered();
+  document.getElementById('results-count').textContent=`${filtered.length} resultado${filtered.length!==1?'s':''}`;
+  if(currentView==='cards') renderCards(filtered);
+  else renderTable(filtered);
+  updateStats();
+}
+
+function renderCards(list){
+  const el=document.getElementById('cards-view');
+  if(!list.length){
+    el.innerHTML=`<div class="empty-state" style="grid-column:1/-1"><i class="fa-solid fa-users-slash"></i><p>Nenhum usuário encontrado com esses filtros.</p><button class="btn-secondary" style="margin:12px auto 0" onclick="clearFilters()"><i class="fa-solid fa-rotate-left"></i> Limpar filtros</button></div>`;
+    return;
+  }
+  el.innerHTML=list.map(u=>`
+    <div class="user-card" onclick="openEditModal(${u.id})">
+      <div class="card-top-bar ${u.status}"></div>
+      <div class="card-body">
+        <div class="card-head">
+          <div class="card-avatar" style="background:${u.color||avatarColor(u.name)}">${getInitials(u.name)}</div>
+          <button class="card-menu-btn" onclick="event.stopPropagation();openCardMenu(${u.id},this)"><i class="fa-solid fa-ellipsis"></i></button>
+        </div>
+        <div class="card-name">${u.name}</div>
+        <div class="card-role">${u.role}</div>
+        <div class="card-meta">
+          <div class="card-meta-item">
+            <span class="card-meta-label">Departamento</span>
+            <span class="card-meta-val">${u.dept}</span>
+          </div>
+          <div class="card-meta-item">
+            <span class="card-meta-label">Perfil</span>
+            <span class="card-meta-val"><span class="profile-badge ${u.profile}">${u.profile}</span></span>
+          </div>
+          <div class="card-meta-item" style="grid-column:1/-1">
+            <span class="card-meta-label">E-mail</span>
+            <span class="card-meta-val" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${u.email}</span>
+          </div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <span class="status-badge ${u.status}"><span class="status-dot"></span>${u.status.charAt(0).toUpperCase()+u.status.slice(1)}</span>
+        <div class="card-actions">
+          <button class="ca-btn" title="Histórico" onclick="event.stopPropagation();openHistory(${u.id})"><i class="fa-solid fa-clock-rotate-left"></i></button>
+          <button class="ca-btn" title="Redefinir senha" onclick="event.stopPropagation();openReset(${u.id})"><i class="fa-solid fa-key"></i></button>
+          <button class="ca-btn del" title="Excluir" onclick="event.stopPropagation();confirmDelete(${u.id})"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderTable(list){
+  const start=(currentPage-1)*PER_PAGE, end=start+PER_PAGE;
+  const page=list.slice(start,end);
+  const tbody=document.getElementById('table-body');
+  const tblInfo=document.getElementById('tbl-count-info');
+  tblInfo.textContent=`${list.length} usuário${list.length!==1?'s':''} encontrado${list.length!==1?'s':''}`;
+  document.getElementById('pag-info').textContent=`${start+1}–${Math.min(end,list.length)} de ${list.length}`;
+
+  if(!page.length){
+    tbody.innerHTML=`<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-muted)"><i class="fa-solid fa-users-slash"></i> Nenhum resultado</td></tr>`;
+    document.getElementById('pag-btns').innerHTML='';
+    return;
+  }
+
+  tbody.innerHTML=page.map(u=>`
+    <tr onclick="openEditModal(${u.id})">
+      <td><div class="tbl-user">
+        <div class="tbl-avatar" style="background:${u.color||avatarColor(u.name)}">${getInitials(u.name)}</div>
+        <div><div class="tbl-name">${u.name}</div><div class="tbl-email">${u.email}</div></div>
+      </div></td>
+      <td>${u.role}</td>
+      <td>${u.dept}</td>
+      <td><span class="status-badge ${u.status}"><span class="status-dot"></span>${u.status.charAt(0).toUpperCase()+u.status.slice(1)}</span></td>
+      <td><span class="profile-badge ${u.profile}">${u.profile}</span></td>
+      <td style="color:var(--text-muted)">${u.last||'—'}</td>
+      <td><div class="tbl-actions">
+        <button class="ca-btn" title="Editar" onclick="event.stopPropagation();openEditModal(${u.id})"><i class="fa-solid fa-pen"></i></button>
+        <button class="ca-btn" title="Histórico" onclick="event.stopPropagation();openHistory(${u.id})"><i class="fa-solid fa-clock-rotate-left"></i></button>
+        <button class="ca-btn" title="Redefinir senha" onclick="event.stopPropagation();openReset(${u.id})"><i class="fa-solid fa-key"></i></button>
+        <button class="ca-btn del" title="Excluir" onclick="event.stopPropagation();confirmDelete(${u.id})"><i class="fa-solid fa-trash"></i></button>
+      </div></td>
+    </tr>
+  `).join('');
+
+  const totalPages=Math.ceil(list.length/PER_PAGE);
+  const pagBtns=document.getElementById('pag-btns');
+  pagBtns.innerHTML='';
+  for(let i=1;i<=totalPages;i++){
+    const b=document.createElement('button');
+    b.className='pag-btn'+(i===currentPage?' active':'');
+    b.textContent=i;
+    b.onclick=()=>{currentPage=i;renderView();};
+    pagBtns.appendChild(b);
+  }
+}
+
+function sortTable(col){
+  if(tableSortCol===col) tableSortDir*=-1; else {tableSortCol=col;tableSortDir=1;}
+  renderView();
+}
+
+// ─── VIEW TOGGLE ───
+function setView(v){
+  currentView=v; currentPage=1;
+  document.getElementById('cards-view').classList.toggle('active',v==='cards');
+  document.getElementById('table-view').classList.toggle('active',v==='table');
+  document.getElementById('btn-card-view').classList.toggle('active',v==='cards');
+  document.getElementById('btn-table-view').classList.toggle('active',v==='table');
+  renderView();
+}
+
+// ─── MODALS ───
+function openModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+
+function openAddModal(){
+  editingId=null;
+  document.getElementById('modal-title').textContent='Novo Usuário';
+  document.getElementById('modal-sub').textContent='Preencha os dados do colaborador';
+  document.getElementById('save-btn-label').textContent='Salvar';
+  ['f-name','f-email','f-role','f-notes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-status').value='ativo';
+  document.getElementById('f-profile').value='Analista';
+  document.getElementById('f-dept').value='Operações';
+  updateAvatarPreview();
+  openModal('modal-user');
+}
+
+function openEditModal(id){
+  const u=users.find(x=>x.id===id); if(!u) return;
+  editingId=id;
+  document.getElementById('modal-title').textContent='Editar Usuário';
+  document.getElementById('modal-sub').textContent=u.name;
+  document.getElementById('save-btn-label').textContent='Atualizar';
+  document.getElementById('f-name').value=u.name;
+  document.getElementById('f-email').value=u.email;
+  document.getElementById('f-role').value=u.role;
+  document.getElementById('f-dept').value=u.dept;
+  document.getElementById('f-status').value=u.status;
+  document.getElementById('f-profile').value=u.profile;
+  document.getElementById('f-notes').value=u.notes||'';
+  updateAvatarPreview();
+  openModal('modal-user');
+}
+
+function saveUser(){
+  const name=document.getElementById('f-name').value.trim();
+  const email=document.getElementById('f-email').value.trim();
+  if(!name||!email){showToast('Nome e e-mail são obrigatórios','fa-circle-exclamation','error');return;}
+  const obj={
+    name,email,
+    role:document.getElementById('f-role').value.trim()||'—',
+    dept:document.getElementById('f-dept').value,
+    status:document.getElementById('f-status').value,
+    profile:document.getElementById('f-profile').value,
+    notes:document.getElementById('f-notes').value.trim(),
+    color:avatarColor(name),
+    last:'—',
+    created:new Date().toISOString().slice(0,10)
+  };
+  if(editingId){
+    const idx=users.findIndex(u=>u.id===editingId);
+    users[idx]={...users[idx],...obj};
+    addHistory('edit',`${name} foi atualizado`);
+    showToast(`${name} atualizado com sucesso`,'fa-pen-to-square');
+  } else {
+    obj.id=Date.now();
+    users.unshift(obj);
+    addHistory('add',`${name} foi cadastrado`);
+    showToast(`${name} cadastrado com sucesso`,'fa-user-plus');
+  }
+  saveData();
+  closeModal('modal-user');
+  renderView();
+}
+
+function confirmDelete(id){
+  deleteId=id;
+  const u=users.find(x=>x.id===id);
+  document.getElementById('confirm-del-msg').textContent=`Excluir "${u?.name}"? Esta ação não pode ser desfeita.`;
+  document.getElementById('btn-do-del').onclick=()=>doDelete(id);
+  openModal('modal-confirm');
+}
+
+function doDelete(id){
+  const u=users.find(x=>x.id===id);
+  users=users.filter(x=>x.id!==id);
+  addHistory('del',`${u?.name||'Usuário'} foi removido`);
+  showToast(`${u?.name||'Usuário'} excluído`,'fa-trash','error');
+  saveData();
+  closeModal('modal-confirm');
+  renderView();
+}
+
+function openReset(id){
+  const u=users.find(x=>x.id===id);
+  const p='BAT@'+Math.random().toString(36).slice(2,8).toUpperCase()+'!';
+  document.getElementById('new-pass').textContent=p;
+  addHistory('edit',`Senha de ${u?.name||'usuário'} redefinida`);
+  openModal('modal-reset');
+}
+
+function copyPass(){
+  const p=document.getElementById('new-pass').textContent;
+  navigator.clipboard.writeText(p).then(()=>showToast('Senha copiada!','fa-copy'));
+}
+
+// ─── HISTÓRICO ───
+function addHistory(type, msg){
+  const now=new Date();
+  history.unshift({type,msg,user:'Admin BAT',time:`${now.getDate().toString().padStart(2,'0')}/${(now.getMonth()+1).toString().padStart(2,'0')} ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`});
+  history=history.slice(0,50);
+  renderMainHistory();
+  saveData();
+}
+
+const HIST_ICONS={add:'fa-plus',edit:'fa-pen',del:'fa-trash',lock:'fa-lock'};
+function renderMainHistory(){
+  const el=document.getElementById('main-history-body');
+  el.innerHTML=history.slice(0,5).map(h=>`
+    <div class="hist-item">
+      <div class="hist-icon ${h.type}"><i class="fa-solid ${HIST_ICONS[h.type]||'fa-circle'}"></i></div>
+      <div class="hist-txt"><strong>${h.msg}</strong><span>por ${h.user}</span></div>
+      <div class="hist-time">${h.time}</div>
+    </div>
+  `).join('');
+}
+
+function openHistory(id){
+  const u=users.find(x=>x.id===id);
+  document.getElementById('history-user-name').textContent=u?.name||'';
+  const body=document.getElementById('history-body');
+  const userHist=history.filter(h=>h.msg.includes(u?.name||'___'));
+  if(!userHist.length){
+    body.innerHTML=`<div class="empty-state" style="padding:32px 0"><i class="fa-regular fa-clock"></i><p>Nenhum registro de atividade encontrado.</p></div>`;
+  } else {
+    body.innerHTML=userHist.map(h=>`
+      <div class="hist-item">
+        <div class="hist-icon ${h.type}"><i class="fa-solid ${HIST_ICONS[h.type]||'fa-circle'}"></i></div>
+        <div class="hist-txt"><strong>${h.msg}</strong><span>por ${h.user}</span></div>
+        <div class="hist-time">${h.time}</div>
+      </div>
+    `).join('');
+  }
+  openModal('modal-history');
+}
+
+function toggleHistory(){
+  historyVisible=!historyVisible;
+  document.getElementById('history-panel').style.display=historyVisible?'block':'none';
+}
+
+// ─── AVATAR PREVIEW ───
+function updateAvatarPreview(){
+  const name=document.getElementById('f-name').value.trim()||'?';
+  const ini=getInitials(name);
+  const col=avatarColor(name||'A');
+  const el=document.getElementById('av-preview');
+  el.textContent=ini; el.style.background=col;
+  document.getElementById('av-name-preview').textContent=name||'—';
+}
+
+// ─── CARD MENU ───
+function openCardMenu(id, btn){
+  // Simple inline context menu via toast for now
+  const u=users.find(x=>x.id===id);
+  if(!u) return;
+  openEditModal(id);
+}
+
+// ─── ADVANCED FILTER ───
+function toggleAdvFilter(){
+  const el=document.getElementById('adv-filter');
+  const btn=document.getElementById('adv-filter-btn');
+  el.classList.toggle('open');
+  btn.style.background=el.classList.contains('open')?'var(--accent-light)':'';
+  btn.style.color=el.classList.contains('open')?'var(--accent)':'';
+}
+
+// ─── EXPORT ───
+function toggleExportMenu(){
+  document.getElementById('export-menu').classList.toggle('open');
+}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.export-wrap')) document.getElementById('export-menu').classList.remove('open');
+  if(!e.target.closest('.lang-wrap')) document.getElementById('lang-menu').classList.remove('open');
+});
+
+function exportCSV(){
+  const filtered=getFiltered();
+  const header=['ID','Nome','E-mail','Cargo','Departamento','Status','Perfil','Último Acesso'];
+  const rows=filtered.map(u=>[u.id,u.name,u.email,u.role,u.dept,u.status,u.profile,u.last||'—'].map(v=>`"${v}"`).join(','));
+  const blob=new Blob([[header.join(','),...rows].join('\n')],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='bat_usuarios.csv';
+  a.click();
+  showToast('CSV exportado com sucesso','fa-file-csv');
+  document.getElementById('export-menu').classList.remove('open');
+}
+
+function exportJSON(){
+  const filtered=getFiltered();
+  const blob=new Blob([JSON.stringify(filtered,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='bat_usuarios.json';
+  a.click();
+  showToast('JSON exportado com sucesso','fa-file-code');
+  document.getElementById('export-menu').classList.remove('open');
+}
+
+function printList(){
+  window.print();
+  document.getElementById('export-menu').classList.remove('open');
+}
+
+// ─── THEME ───
+function toggleTheme(){
+  const dark=document.documentElement.getAttribute('data-theme')==='dark';
+  document.documentElement.setAttribute('data-theme',dark?'light':'dark');
+  document.getElementById('theme-icon').className=`fa-solid ${dark?'fa-moon':'fa-sun'}`;
+  document.getElementById('theme-label').textContent=dark?'Escuro':'Claro';
+  localStorage.setItem('bat_theme',dark?'light':'dark');
+  setTimeout(()=>renderView(),100);
+}
+(()=>{
+  const t=localStorage.getItem('bat_theme');
+  if(t==='dark'){
+    document.documentElement.setAttribute('data-theme','dark');
+    document.getElementById('theme-icon').className='fa-solid fa-sun';
+    document.getElementById('theme-label').textContent='Claro';
+  }
+})();
+
+// ─── LANG ───
+function toggleLangMenu(){document.getElementById('lang-menu').classList.toggle('open')}
+function setLang(l){
+  const labels={'pt-BR':'PT','en':'EN','es':'ES','de':'DE','ru':'RU','zh':'中文'};
+  document.getElementById('lang-label').textContent=labels[l]||'PT';
+  document.querySelectorAll('.lang-opt').forEach(el=>el.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('lang-menu').classList.remove('open');
+  showToast(`Idioma alterado: ${labels[l]}`,'fa-globe');
+}
+
+// ─── SIDEBAR ───
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('show');
+}
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+// ─── TOAST ───
+function showToast(msg,icon='fa-check-circle',type='success'){
+  const t=document.getElementById('toast');
+  document.getElementById('toast-msg').textContent=msg;
+  document.getElementById('toast-icon').className=`fa-solid ${icon}`;
+  t.className=`toast ${type} show`;
+  clearTimeout(t._timer);
+  t._timer=setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ─── INIT ───
+renderMainHistory();
+renderView();
+</script>
+</body>
+</html>
